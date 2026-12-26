@@ -4,7 +4,7 @@
 
 # Root My Galaxy Ultra
 
-**Temporary root for the Samsung Galaxy S26 series.**
+**Temporary root for the Samsung Galaxy S26 series and the Galaxy Z Fold8.**
 
 ![Android 16+](docs/assets/readme/android.svg?v=2)
 ![Galaxy S26, S26+ and S26 Ultra](docs/assets/readme/device.svg?v=3)
@@ -88,10 +88,11 @@ show when each S26 and S26+ variant first appeared in a stable release.
 | Galaxy S26 | Since 1.5.5 | Experimental since 1.5.6 |
 | Galaxy S26+ | Since 1.5.5 | Experimental since 1.5.6 |
 | Galaxy S26 Ultra | [Device reports](docs/S26-ULTRA-SUPPORT.md#validation-by-model) | — |
+| Galaxy Z Fold8 | CVE-2026-99491 only, SM-F971B / `F971BXXS5AZL5` | — |
 
 The [device support guide](docs/S26-ULTRA-SUPPORT.md) lists device codenames,
-regional variants and results from individual phones. All three models
-require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
+regional variants and results from individual phones. The S26 models and the
+Fold8 port require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
 
 <a id="snapdragon-coverage-in-155"></a>
 
@@ -103,6 +104,7 @@ require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
 | S26 family regional and carrier variants, Android API 36 or newer | `android16` / Linux `6.12` GKI family | DirtyFrag | No |
 | December One UI 9.0 and One UI 9.5 Beta 3, plus family unames on the same GKI prebuilt | `p84ec37b` or `p79489ee` in the [CVE profile guide](docs/cve-2026-99491.md) | CVE-2026-99491 | Yes, running as shell through wireless debugging |
 | Hong Kong SM-S9480 / `S9480ZCU6BZL1` | Exact `pbf4a183` kernel in the CVE guide; candidate pending device validation | CVE-2026-99491 | Yes, running as shell through wireless debugging |
+| Galaxy Z Fold8 SM-F971B / `F971BXXS5AZL5`, Android 16 / API 37 | `6.12.58` `p3cde1d4` kernel in the CVE guide; candidate pending device validation | CVE-2026-99491 (DirtyFrag is not offered) | Yes, running as shell through wireless debugging |
 
 The [profile guide](docs/cve-2026-99491.md) records individual builds and
 their validation status.
@@ -226,7 +228,7 @@ separate from the bundled root payloads.
 After activating root, grant Root My Galaxy Ultra superuser access in your manager,
 then enable SusFS in the app. The app ships one shared module.
 SusFS still needs separate on-device testing on both Snapdragon and Exynos
-variants of the S26 and S26+.
+variants of the S26 and S26+. It is not enabled for the Galaxy Z Fold8 port.
 The basic target is an ARM64 Android 16 / Linux 6.12 kernel with 4 KB pages.
 
 The app verifies the shared bundle's module and helper checksums. The loader

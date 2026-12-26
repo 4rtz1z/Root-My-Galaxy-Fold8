@@ -1,8 +1,9 @@
 # Documentation
 
-Start with the [project overview](../README.md) for the Galaxy S26, S26+
-and S26 Ultra. The [device guide](S26-ULTRA-SUPPORT.md) lists regional
-model names and distinguishes automated checks from on-device results.
+Start with the [project overview](../README.md) for the Galaxy S26, S26+,
+S26 Ultra and the Galaxy Z Fold8 (`SM-F971B`, CVE-2026-99491 only). The
+[device guide](S26-ULTRA-SUPPORT.md) lists regional model names and
+distinguishes automated checks from on-device results.
 
 [Version 1.5.6](release-notes/1.5.6.md) is the first stable release to
 recognize the Exynos Galaxy S26 and S26+. Exynos support is experimental.

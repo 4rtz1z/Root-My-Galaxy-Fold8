@@ -44,6 +44,7 @@ PROFILES = (
     "S948BXXU7ZZLC.profile",
     "S948USQS7BZL5.profile",
     "S948USQU7ZZLC.profile",
+    "F971BXXS5AZL5.profile",
 )
 FLAVORS = ("kernelsu", "kernelsu-next", "resukisu", "kowsu", "sukisu")
 
@@ -195,6 +196,14 @@ def write_provenance(data: bytes) -> None:
                 "boot_sha256": "ada3e9e610c32ecfbda6b5b0659eab6808ea6f26c19562bfd7cea64afd060248",
                 "tested_by_upstream": False,
                 "rmgu_validated": "SM-S9480, issue #98, ci-1.5.6-199",
+            },
+            "F971BXXS5AZL5": {
+                "source": "1Root-S26 54a22eb395aadbf1db9cc1f9b8f6954deda2f578 "
+                          "app/assets/99491-profiles/F971BXXS5AZL5.profile",
+                "tested_by_upstream": False,
+                "upstream_siblings": "F971USQS5AZL7 (SM-F971U) and F976BXXS5AZL5 "
+                                     "(SM-F976B) carry the same p3cde1d4 offsets; this fork "
+                                     "enables SM-F971B only",
             },
         },
         "toolchain": {

@@ -29,6 +29,7 @@ EXPECTED_RELEASES = {
     "S948BXXU7ZZLC": "6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLC-4k",
     "S948USQS7BZL5": "6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k",
     "S948USQU7ZZLC": "6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLC-4k",
+    "F971BXXS5AZL5": "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
 }
 DEFAULT_LAYOUT = {
     "input_dev_req": 1592,
@@ -110,7 +111,7 @@ class Cve99491HostTests(unittest.TestCase):
             self.assertIn(bridge, self.binary, flavor)
             self.assertIn(f'"{flavor}"', self.endgame)
 
-    def test_exact_s948_profile_inventory_and_hashes(self):
+    def test_bundled_profile_inventory_and_hashes(self):
         files = sorted((ASSETS / "profiles").glob("*.profile"))
         self.assertEqual(set(EXPECTED_RELEASES), {path.stem for path in files})
         records = {Path(item["path"]).name: item for item in self.provenance["profiles"]}
@@ -136,6 +137,28 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertEqual(184, p["cred_req"])
         self.assertEqual(192, p["cred_alloc"])
         self.assertEqual(1, p["tested"], "CI 199 validated this exact profile on SM-S9480")
+
+    def test_fold8_profile_is_bundled_unvalidated(self):
+        # 1Root-S26 marks F971BXXS5AZL5 tested=0; only the F976B sibling carries a
+        # device report there. RMGU keeps tested=0 until an RMGU device run records
+        # one, and this line is what stops that being quietly upgraded.
+        p = profile(ASSETS / "profiles/F971BXXS5AZL5.profile")
+        self.assertEqual("6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", p["release"])
+        self.assertEqual(0, p["tested"])
+        self.assertEqual(1120, p["signal_struct_size"])
+
+    def test_fold8_port_enables_one_model_and_binds_offsets_to_its_kernel_line(self):
+        fold = (ROOT / "app/src/main/java/dev/busung/s25uroot/FoldPort.kt").read_text()
+        self.assertIn('"971B" to setOf("h8q")', fold)
+        self.assertNotIn('"976" to setOf', fold)
+        self.assertNotIn('"971U" to setOf', fold)
+        self.assertIn("Cve99491Catalog.forKernel(kernelRelease) != null", fold)
+        catalog = (ROOT / "app/src/main/java/dev/busung/s25uroot/Cve99491Catalog.kt").read_text()
+        # Sharing is version-scoped: an equal prebuilt id on another kernel line is
+        # not accepted (6.12.70/p84ec37b stays on the DirtyFrag route).
+        self.assertIn("^6\\\\.12\\\\.(\\\\d+)-android16-\\\\d+-p([0-9a-f]{7,16})-abogki\\\\S+-4k$",
+                      catalog)
+        self.assertIn('"6.12.${it.groupValues[1]}/${it.groupValues[2]}"', catalog)
 
     def test_fake_input_builders_stay_inside_the_spray_and_model_the_stores(self):
         target = 0xFFFFFFC080123450

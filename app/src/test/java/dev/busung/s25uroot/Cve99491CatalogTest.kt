@@ -309,6 +309,121 @@ class Cve99491CatalogTest {
         }
     }
 
+    private val foldDevice = device.copy(
+        model = "SM-F971B", device = "h8q", incremental = "F971BXXS5AZL5",
+        kernelRelease = "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
+    )
+
+    @Test fun bundledFoldProfilesKeepTheirRecordedDeviceStatus() {
+        // The S9480 TAIWAN BZL3 build was validated on a phone (issue #98, CI 199),
+        // while the Fold8 profile is still an upstream `tested=0` candidate: RMGU
+        // must not present it as a validated build until a device run says so.
+        val root = File("src/main/assets/cve99491/profiles")
+        val s9480 = root.resolve("S9480ZHS6BZL3.profile").readLines()
+            .single { it.startsWith("tested=") }
+        assertEquals("tested=1", s9480)
+        val fold = root.resolve("F971BXXS5AZL5.profile").readLines()
+        assertEquals("tested=0", fold.single { it.startsWith("tested=") })
+        assertEquals("release=6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
+            fold.single { it.startsWith("release=") })
+    }
+
+    @Test fun fold8RefusesADirtyFragPayloadEvenFromAnExternalSource() {
+        val cve = DfCatalog.forDevice(catalog(), foldDevice).single {
+            it.matches(foldDevice) && it.flavor == KernelSuFlavor.KernelSu &&
+                DfCatalog.isCve99491Payload(it)
+        }
+        // A feed that lists the same identity as a DirtyFrag payload must not put
+        // an untested kernel patch on this port; only the CVE route is accepted.
+        val dirty = cve.copy(
+            profileId = "external-fold-dirty",
+            exploit = RemoteArtifact(DfCatalog.DF_NATIVE_URL, 0, verifySize = false),
+            routePolicy = DfCatalog.route,
+        )
+        assertFalse(dirty.matches(foldDevice))
+        assertTrue(cve.matches(foldDevice))
+        // The same identity on an S26 kernel keeps its DirtyFrag alternative.
+        val s26 = device.copy(incremental = "S948BXXS7BZL3",
+            kernelRelease = releases.getValue("S948BXXS7BZL3"))
+        val s26Cve = DfCatalog.forDevice(catalog(), s26).single {
+            it.matches(s26) && it.flavor == KernelSuFlavor.KernelSu && DfCatalog.isCve99491Payload(it)
+        }
+        assertTrue(s26Cve.copy(profileId = "external-s26-dirty",
+            exploit = RemoteArtifact(DfCatalog.DF_NATIVE_URL, 0, verifySize = false),
+            routePolicy = DfCatalog.route).matches(s26))
+    }
+
+    @Test fun fold8UsesOnlyTheCveRouteForItsOwnProfile() {
+        val flavor = KernelSuFlavor.KernelSu
+        val targets = DfCatalog.forDevice(catalog(), foldDevice)
+        val cve = targets.single {
+            it.matches(foldDevice) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+        }
+        assertEquals(cve, targets.resolveFor(foldDevice, flavor))
+        assertEquals("F971BXXS5AZL5", Cve99491Catalog.profileFor(cve)?.build)
+        assertEquals(foldDevice.kernelRelease, cve.firmware?.kernelRelease)
+        assertTrue(cve.profileId.startsWith("cve-fold-"))
+        assertTrue(cve.displayName.contains("F971BXXS5AZL5"))
+        assertFalse(cve.displayName.contains("dirtyfrag", ignoreCase = true))
+        assertEquals(Cve99491Catalog.route, cve.routePolicy)
+        assertEquals(Cve99491Catalog.exploitArtifact, cve.exploit)
+        assertNull(backendRunRefusal(cve, foldDevice, flavor, null, false))
+        assertEquals(cve, DfCatalog.requireCurrent(catalog(), foldDevice, cve))
+        // Fold8 is CVE-only: the DirtyFrag chain was never tried on 6.12.58.
+        assertTrue(targets.none { DfCatalog.isDirtyFragPayload(it) && it.matches(foldDevice) })
+        assertFalse(showsBeforeUnlockSwitch(foldDevice, targets, flavor))
+        assertTrue(cveIsTheDefaultMethod(foldDevice.kernelRelease))
+        assertTrue(susfsTargetFor(foldDevice) is SusfsTarget.Unsupported)
+    }
+
+    @Test fun otherFoldModelsStayRefused() {
+        listOf("SM-F971U", "SM-F971U1", "SM-F971W", "SM-F976B").forEach { model ->
+            val snapshot = foldDevice.copy(model = model)
+            assertFalse("Unexpected Fold route: $model", FoldPort.matches(snapshot))
+            assertFalse(RootPort.matches(snapshot))
+            assertNotNull(RootPort.identityRefusal(snapshot))
+            assertNull(DfCatalog.forDevice(catalog(), snapshot).resolveFor(snapshot))
+        }
+    }
+
+    @Test fun fold8OnAnotherPrebuiltOrKernelLineIsRefused() {
+        listOf(
+            "6.12.58-android16-6-p84ec37b-abogkiF971BXXS5AZL5-4k",
+            "6.12.69-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
+            "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS6AZL6-16k",
+        ).forEach { release ->
+            val snapshot = foldDevice.copy(kernelRelease = release)
+            assertFalse("Unexpected Fold route: $release", FoldPort.matches(snapshot))
+            assertTrue(DfCatalog.forDevice(catalog(), snapshot).none {
+                it.matches(snapshot) && DfCatalog.isCve99491Payload(it)
+            })
+        }
+        // Identical offsets are only shared along the same kernel line.
+        val canonical = File("src/main/assets/cve99491/profiles/F971BXXS5AZL5.profile").readText()
+        assertTrue(runCatching {
+            Cve99491Catalog.profileTextForDevice(
+                canonical,
+                "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
+                "6.12.69-android16-6-p3cde1d4-abogkiF971BXXS6AZL6-4k",
+            )
+        }.isFailure)
+        // A later SM-F971B build on the same 6.12.58 p3cde1d4 kernel reuses the
+        // offsets with only the release line rewritten.
+        val siblingRelease = "6.12.58-android16-6-p3cde1d4-abogkiF971BXXU6AZL6-4k"
+        val rewritten = Cve99491Catalog.profileTextForDevice(
+            canonical, "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", siblingRelease,
+        )
+        assertEquals("release=$siblingRelease",
+            rewritten.lineSequence().single { it.startsWith("release=") })
+        val sibling = foldDevice.copy(incremental = "F971BXXU6AZL6", kernelRelease = siblingRelease)
+        val flavor = KernelSuFlavor.KernelSu
+        val siblingCve = DfCatalog.forDevice(catalog(), sibling).single {
+            it.matches(sibling) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+        }
+        assertEquals("F971BXXS5AZL5", Cve99491Catalog.profileFor(siblingCve)?.build)
+        assertEquals(siblingCve, DfCatalog.requireCurrent(catalog(), sibling, siblingCve))
+    }
+
     @Test fun regionalStagingRewritesOnlyTheReleaseLine() {
         fun fields(build: String) = File("src/main/assets/cve99491/profiles/$build.profile").readLines()
             .filter { "=" in it }

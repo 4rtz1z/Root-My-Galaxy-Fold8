@@ -189,6 +189,33 @@ class DfFamilyTest {
         }
     }
 
+    @Test fun fold8IsRecognizedOnlyThroughTheCvePort() {
+        val fold = device.copy(
+            model = "SM-F971B", device = "h8q", incremental = "F971BXXS5AZL5",
+            kernelRelease = "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
+        )
+        assertFalse(DfPort.matches(fold))
+        assertNull(DfPort.firmwareFor(fold))
+        assertTrue(RootPort.matches(fold))
+        assertNull(RootPort.identityRefusal(fold))
+        assertEquals(FoldPort.firmwareFor(fold), RootPort.firmwareFor(fold))
+        val profiles = DfCatalog.forDevice(catalog(), fold)
+        KernelSuFlavor.entries.forEach { flavor ->
+            val selected = requireNotNull(profiles.resolveFor(fold, flavor))
+            assertTrue(DfCatalog.isCve99491Payload(selected))
+            assertFalse(DfCatalog.isDirtyFragPayload(selected))
+            assertTrue(selected.profileId.startsWith("cve-fold-"))
+            assertEquals("Galaxy Z Fold8 bundled payloads", selected.sourceLabel)
+            assertNull(backendRunRefusal(selected, fold, flavor, null, false))
+            assertEquals(selected, DfCatalog.requireCurrent(catalog(), fold, selected))
+        }
+        // Mismatched codenames and the other Fold models stay refused.
+        listOf(fold.copy(device = "m3q"), fold.copy(model = "SM-F976B")).forEach { snapshot ->
+            assertFalse(RootPort.matches(snapshot))
+            assertNull(DfCatalog.forDevice(catalog(), snapshot).resolveFor(snapshot))
+        }
+    }
+
     @Test fun unrelatedHardwareAndUnsupportedKernelFamiliesHaveNoAutomaticProfile() {
         val wrong = listOf(
             device.copy(model = "SM-S947B"), device.copy(model = "SM-S942B"),

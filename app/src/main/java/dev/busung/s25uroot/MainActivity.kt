@@ -3586,9 +3586,10 @@ private fun SettingsPage(
     val scope = rememberCoroutineScope()
     // Settings follow the existing firmware/method match, not the Android version label.
     val isAzhlDevice = AzhlPort.identity.matches(device)
-    val isDfDevice = DfPort.matches(device)
+    // Every family this fork can root, including the CVE-only SM-F971B port.
+    val isBundledFamilyDevice = RootPort.matches(device)
     val isCveDevice = runPlan().methodLabel == "CVE-2026-99491"
-    val isAppDfDevice = isDfDevice && !isCveDevice
+    val isAppDfDevice = isBundledFamilyDevice && !isCveDevice
     val shellRequiredDevice = isAzhlDevice || isCveDevice
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showFlavorDialog by remember { mutableStateOf(false) }
@@ -3674,9 +3675,9 @@ private fun SettingsPage(
             icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
             title = {
                 DialogDimAmount(0.34f)
-                Text(stringResource(if (isDfDevice) R.string.settings_reset_modules_confirm_title else R.string.azhl_wipe_confirm_title))
+                Text(stringResource(if (isBundledFamilyDevice) R.string.settings_reset_modules_confirm_title else R.string.azhl_wipe_confirm_title))
             },
-            text = { Text(stringResource(if (isDfDevice) R.string.settings_reset_modules_confirm_body else R.string.azhl_wipe_confirm_body)) },
+            text = { Text(stringResource(if (isBundledFamilyDevice) R.string.settings_reset_modules_confirm_body else R.string.azhl_wipe_confirm_body)) },
             confirmButton = {
                 FilledTonalButton(onClick = {
                     clickHaptic(view)
@@ -4251,8 +4252,8 @@ private fun SettingsPage(
                 )
                 SettingsSwitchCard(
                     icon = Icons.Rounded.Delete,
-                    title = stringResource(if (isDfDevice) R.string.settings_reset_modules_title else R.string.azhl_wipe_module_state),
-                    description = stringResource(if (isDfDevice) R.string.settings_reset_modules_summary else R.string.azhl_wipe_module_state_description),
+                    title = stringResource(if (isBundledFamilyDevice) R.string.settings_reset_modules_title else R.string.azhl_wipe_module_state),
+                    description = stringResource(if (isBundledFamilyDevice) R.string.settings_reset_modules_summary else R.string.azhl_wipe_module_state_description),
                     checked = wipeModuleState,
                     position = SettingsCardPosition.Middle,
                     enabled = loadKernelSu,

@@ -1,8 +1,8 @@
 # CVE-2026-99491 provenance
 
-This directory adds a second exploit launch method for exact S26 Ultra kernel
-profiles. It does not replace DirtyFrag, M3Q/GhostLock, a backend daemon or any
-recovery path.
+This directory adds a second exploit launch method for exact S26 family and
+Galaxy Z Fold8 kernel profiles. It does not replace DirtyFrag, M3Q/GhostLock, a
+backend daemon or any recovery path.
 
 ## Upstream inputs
 
@@ -34,6 +34,16 @@ profile has SHA-256 `241288432ca6531bef97114dce0a5f479b87bd413f34cc33ae1bb9dff3e
 and says `tested=0`, so it is an unverified candidate requiring RMGU device
 validation. FROOT's executable, OneSU module, symbol table and manager flow are
 not imported.
+
+For the Galaxy Z Fold8 port, `F971BXXS5AZL5.profile` is copied byte-for-byte
+from 1Root-S26 commit `54a22eb395aadbf1db9cc1f9b8f6954deda2f578`
+(`app/assets/99491-profiles/`). That commit is newer than the pinned sources, so
+it supplies this profile only; `exp.c`, `hold.c` and the endgame stay at
+`a569e377eaa0f7a361e12bfc75b4311d35ae624f`. Upstream marks the profile
+`tested=0`, and RMGU keeps it unvalidated until a device run records one. The
+sibling profiles `F971USQS5AZL7` (SM-F971U) and `F976BXXS5AZL5` (SM-F976B)
+carry the same `p3cde1d4` offsets but are not bundled: `FoldPort` enables
+`SM-F971B` only, and DirtyFrag is not offered on this kernel line.
 
 ## RMGU adaptations
 

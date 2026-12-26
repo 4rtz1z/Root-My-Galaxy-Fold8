@@ -21,6 +21,13 @@ chipset.
 | Galaxy S26 | `SM-S942` | `m1q` (Snapdragon), `m1s` (Exynos) | `SC-51G`, `SCG36` |
 | Galaxy S26+ | `SM-S947` | `m2q` (Snapdragon), `m2s` (Exynos) | `SC-52G`, `SCG38` |
 | Galaxy S26 Ultra | `SM-S948` | `m3q` | `SC-53G`, `SCG37` |
+| Galaxy Z Fold8 (CVE only) | `SM-F971B` | `h8q` | — |
+
+The Galaxy Z Fold8 is enabled for the CVE-2026-99491 route only, and only on
+`SM-F971B` running the bundled `6.12.58` / `p3cde1d4` profile
+(`F971BXXS5AZL5`). `SM-F971U`, `SM-F976B` and other Fold models remain
+unsupported even though upstream ships profiles with the same offsets.
+DirtyFrag, SusFS and root-before-unlock stay S26-only.
 
 The app checks the following requirements separately from model recognition.
 
@@ -46,14 +53,15 @@ families and 16 KB pages need matching bridges and backend builds before use.
 
 The exact SM-S948B / S948BXXS4AZHL identity continues to select M3Q/GhostLock
 with Shizuku. [CVE-2026-99491](cve-2026-99491.md) is offered when `uname -r` is
-one of the eight recorded releases, or another family variant whose GKI prebuilt
-matches (`p84ec37b` on December One UI 9.0, `p89c1a0b` on the Hong Kong/Taiwan
-BZL3 candidate, `p79489ee` on One UI 9.5 Beta 3,
-`pbf4a183` on the issue #94 Hong Kong BZL1 candidate, or the Exynos
-`pc8e829d`/`pef2bbf9` candidates).
+one of the nine recorded releases, or another family variant whose kernel line
+and GKI prebuilt match (`p84ec37b` on December One UI 9.0, `p89c1a0b` on the
+Hong Kong/Taiwan BZL3 candidate, `p79489ee` on One UI 9.5 Beta 3,
+`pbf4a183` on the issue #94 Hong Kong BZL1 candidate, the Exynos
+`pc8e829d`/`pef2bbf9` candidates, or `p3cde1d4` on the Fold8's 6.12.58 kernel).
 The [profile guide](cve-2026-99491.md) records the status of each build. DirtyFrag remains an explicit
-alternative there and is still the only method on every other eligible
-identity, including a different GKI prebuilt.
+alternative on those S26 kernels and is still the only method on every other
+S26 identity, including a different GKI prebuilt. The Fold8 profile has no
+DirtyFrag route.
 
 For eligible DirtyFrag devices and the exact AZHL identity, the Install button
 opens the installer without the extra install confirmation. The backend
@@ -121,9 +129,10 @@ project alone cannot confirm behavior on your phone.
 community utility that reports One UI 9.5 Beta 3 working through
 CVE-2026-99491. RMGU ports that exploit with early kernel/profile validation,
 a null-credential guard and the existing five backend daemons. The
-[route guide](cve-2026-99491.md) lists the eight recorded kernel releases, the
+[route guide](cve-2026-99491.md) lists the nine recorded kernel releases, the
 GKI prebuilts, the artifact hash and the
-remaining device-validation requirements.
+remaining device-validation requirements. The Fold8 (`SM-F971B`) profile is
+part of that list and is likewise pending device validation.
 
 This integration is source- and host-qualified separately from phone testing.
 The upstream utility's result does not prove RMGU's bridge or any RMGU backend

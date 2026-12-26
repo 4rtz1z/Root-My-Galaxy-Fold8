@@ -9,10 +9,11 @@ import java.security.MessageDigest
  *
  * An exact uname uses that profile, whatever firmware incremental the
  * device reports (SM-S948U1 reports S948U1UES7BZL5 on the USQS7BZL5 kernel).
- * Any other S26 Ultra uname with the same GKI prebuilt id shares that
- * prebuilt's offsets. Staging rewrites only the `release=` line so the
- * native check still sees the running kernel. A different prebuilt is
- * refused rather than given these offsets.
+ * Any other uname in the same kernel line with the same GKI prebuilt id shares
+ * that prebuilt's offsets (the S26 family at 6.12.69, the Fold8 profiles at
+ * 6.12.58). Staging rewrites only the `release=` line so the native check still
+ * sees the running kernel. A different prebuilt - or the same prebuilt id on a
+ * different kernel version - is refused rather than given these offsets.
  */
 internal object Cve99491Catalog {
     const val EXPLOIT_ASSET = "asset://cve99491/exploit"
@@ -83,15 +84,30 @@ internal object Cve99491Catalog {
             release = "6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLC-4k",
             sha256 = "339fd75c62cb010ccbdd4d484581de8611720a4c01a6619e50eb23848784d340",
         ),
+        // Galaxy Z Fold8 (SM-F971B, Build.DEVICE h8q) from 1Root-S26
+        // 54a22eb/app/assets/99491-profiles. The upstream profile says
+        // tested=0; F971U and F976B share these offsets but stay outside this
+        // fork's model gate. RMGU device validation is still pending.
+        RuntimeProfile(
+            build = "F971BXXS5AZL5",
+            release = "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
+            sha256 = "0e244564cef957b2be7b0cddf65042a22c0c6e3f612cfd908f606b4bee7c19c6",
+        ),
     )
 
-    /** `6.12.69-android16-<n>-p<hex>-abogki…-4k`, capturing the GKI prebuilt id. */
-    private val releaseShape = Regex("^6\\.12\\.69-android16-\\d+-p([0-9a-f]{7,16})-abogki\\S+-4k$")
+    /**
+     * `6.12.<patch>-android16-<n>-p<hex>-abogki…-4k`, capturing the kernel line
+     * and the GKI prebuilt id together. Offsets are shared only when both match:
+     * the S26 prebuilts are recorded at 6.12.69 while the Fold8 prebuilt is a
+     * 6.12.58 image, and an identical prebuilt id on another kernel line is not
+     * evidence that the offsets still hold.
+     */
+    private val releaseShape = Regex("^6\\.12\\.(\\d+)-android16-\\d+-p([0-9a-f]{7,16})-abogki\\S+-4k$")
 
     fun forKernel(release: String): RuntimeProfile? {
         profiles.singleOrNull { it.release == release }?.let { return it }
-        val prebuilt = gkiPrebuilt(release) ?: return null
-        return profiles.firstOrNull { gkiPrebuilt(it.release) == prebuilt }
+        val tag = gkiTag(release) ?: return null
+        return profiles.firstOrNull { gkiTag(it.release) == tag }
     }
 
     fun profileFor(profile: TargetProfile): RuntimeProfile? {
@@ -102,11 +118,12 @@ internal object Cve99491Catalog {
         // shares the canonical kernel image can report a different firmware
         // incremental: SM-S948U1 / S948U1UES7BZL5 runs the
         // abogkiS948USQS7BZL5 kernel (issue #97). Require only a non-blank
-        // incremental plus the same GKI prebuilt here; DfCatalog.requireCurrent
-        // binds the exact observed device identity before staging.
-        val prebuilt = gkiPrebuilt(firmware.kernelRelease)
+        // incremental plus the same kernel line and GKI prebuilt here;
+        // DfCatalog.requireCurrent binds the exact observed device identity
+        // before staging.
+        val tag = gkiTag(firmware.kernelRelease)
         return runtime.takeIf {
-            firmware.incremental.isNotBlank() && prebuilt != null && prebuilt == gkiPrebuilt(runtime.release)
+            firmware.incremental.isNotBlank() && tag != null && tag == gkiTag(runtime.release)
         }
     }
 
@@ -119,10 +136,9 @@ internal object Cve99491Catalog {
         require(deviceRelease.none { it == '\n' || it == '\r' || it == '=' || it.isWhitespace() }) {
             "Kernel release is not a single uname token"
         }
-        val canonicalPrebuilt = gkiPrebuilt(canonicalRelease)
-        val devicePrebuilt = gkiPrebuilt(deviceRelease)
-        require(canonicalPrebuilt != null && canonicalPrebuilt == devicePrebuilt) {
-            "Refusing to reuse CVE offsets on a different GKI prebuilt"
+        val canonicalTag = gkiTag(canonicalRelease)
+        require(canonicalTag != null && canonicalTag == gkiTag(deviceRelease)) {
+            "Refusing to reuse CVE offsets on a different kernel line or GKI prebuilt"
         }
         var replaced = 0
         val updated = canonicalText.split('\n').map { line ->
@@ -138,7 +154,8 @@ internal object Cve99491Catalog {
         return updated.joinToString("\n")
     }
 
-    private fun gkiPrebuilt(release: String): String? = releaseShape.matchEntire(release)?.groupValues?.get(1)
+    private fun gkiTag(release: String): String? = releaseShape.matchEntire(release)
+        ?.let { "6.12.${it.groupValues[1]}/${it.groupValues[2]}" }
 
     /** Stage both immutable inputs beside DfCatalog's selected daemon. */
     fun stage(context: Context, profile: TargetProfile, onProgress: (String) -> Unit): File {

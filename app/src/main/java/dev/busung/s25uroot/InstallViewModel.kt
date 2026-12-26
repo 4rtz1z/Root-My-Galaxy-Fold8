@@ -663,10 +663,10 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         val initialRefusal = if (!AppPreferences.hasKernelsuFlavorChoice(app)) {
             app.getString(R.string.backend_choice_required)
         } else {
-            // The known AZHL port and kernel-compatible S26 Ultra DirtyFrag devices pass.
+            // The known AZHL port, the S26 family and SM-F971B pass.
             val snapshot = DeviceSnapshot.current()
-            if (AzhlPort.identity.matches(snapshot) || DfPort.matches(snapshot)) null
-            else "${AzhlPort.identityRefusal(snapshot)}\n${DfPort.identityRefusal(snapshot)}"
+            if (AzhlPort.identity.matches(snapshot) || RootPort.matches(snapshot)) null
+            else RootPort.identityRefusal(snapshot)
         }
         if (initialRefusal != null) {
             discoveryJob?.cancel()

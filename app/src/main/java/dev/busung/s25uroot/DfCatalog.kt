@@ -8,7 +8,13 @@ import org.json.JSONArray
 
 internal data class DfStageOptions(val disableModules: Boolean, val wipeModules: Boolean, val protectImages: Boolean)
 
-/** Closed DirtyFrag payloads, with profiles bound to eligible S26 family devices at runtime. */
+/**
+ * Closed DirtyFrag payloads, with profiles bound to eligible devices at runtime.
+ *
+ * The S26 family gets both the DirtyFrag route and the CVE-2026-99491 sibling.
+ * `SM-F971B` gets the CVE sibling only: its bundled profile covers a 6.12.58
+ * kernel on which DirtyFrag has no device evidence.
+ */
 internal object DfCatalog {
     const val SOURCE = "bundled-df"
     val route = ExploitRoutePolicy(attempts = 1, p0OffsetCache = false, prefersShellTransport = false)
@@ -111,7 +117,12 @@ internal object DfCatalog {
     /** Regional builds share verified payload bytes, while recording their own exact identity. */
     fun forDevice(bytes: ByteArray, snapshot: DeviceSnapshot): List<TargetProfile> {
         val bundled = parse(bytes)
-        val firmware = DfPort.firmwareFor(snapshot) ?: return bundled
+        val firmware = RootPort.firmwareFor(snapshot) ?: return bundled
+        // The S26 family keeps DirtyFrag as an explicit alternative. SM-F971B is
+        // CVE-only: the DirtyFrag chain and its 6.12 module have no evidence on
+        // the 6.12.58 Fold kernel, so offering that route would be an untested
+        // kernel patch behind a normal-looking button.
+        val dirtyFragCapable = DfPort.supports(firmware)
         val expanded = if (bundled.any { it.firmware == firmware }) {
             bundled
         } else {
@@ -119,15 +130,18 @@ internal object DfCatalog {
                 firmware.kernelRelease, firmware.sdk, firmware.abi, firmware.pageSize)).toString()
             val identityHash = MessageDigest.getInstance("SHA-256")
                 .digest(identity.toByteArray(Charsets.UTF_8)).toHex()
+            val family = if (dirtyFragCapable) "s26" else "fold"
+            val label = if (dirtyFragCapable) "S26 family bundled payloads"
+                else "Galaxy Z Fold8 bundled payloads"
             val templates = bundled.filter { it.firmware == DfPort.firmwares.getValue("bzig") }
             bundled + templates.map { profile ->
                 profile.copy(
-                    profileId = "df-s26-$identityHash-${profile.flavor.id}",
+                    profileId = "df-$family-$identityHash-${profile.flavor.id}",
                     displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / ${profile.flavor.label}",
                     models = setOf(firmware.model),
                     kernelVersions = setOf(firmware.kernelRelease),
                     firmware = firmware,
-                    sourceLabel = "S26 family bundled payloads",
+                    sourceLabel = label,
                 )
             }
         }
@@ -141,10 +155,11 @@ internal object DfCatalog {
                 routePolicy = Cve99491Catalog.route,
                 exploit = Cve99491Catalog.exploitArtifact,
             )
-            // DirtyFrag's page-cache patch fails on both tested prebuilts
-            // (December One UI 9.0 and One UI 9.5 Beta 3). CVE is the default.
-            // DirtyFrag stays selectable. A kernel with no CVE profile is unchanged.
-            listOf(cve, profile)
+            // DirtyFrag's page-cache patch fails on both tested S26 prebuilts
+            // (December One UI 9.0 and One UI 9.5 Beta 3) and was never tried on
+            // the Fold's 6.12.58 kernel. CVE is the default; for the Fold it is
+            // also the only route. A kernel with no CVE profile is unchanged.
+            if (DfPort.supports(firmware)) listOf(cve, profile) else listOf(cve)
         }
     }
 

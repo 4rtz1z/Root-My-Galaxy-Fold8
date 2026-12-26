@@ -112,8 +112,12 @@ data class TargetProfile(
     fun matches(snapshot: DeviceSnapshot): Boolean =
         matchesDevice(snapshot) && matchesKernelVersion(snapshot) &&
             (firmware?.matches(snapshot) ?: true) &&
-            (!DfPort.isTargetDevice(snapshot) || firmware == AzhlPort.identity ||
-                (firmware != null && DfPort.supports(firmware) && DfCatalog.isDfPayload(this)))
+            (!RootPort.isTargetDevice(snapshot) || firmware == AzhlPort.identity ||
+                (firmware != null && RootPort.supports(firmware) && DfCatalog.isDfPayload(this) &&
+                    // DirtyFrag is only accepted where it is an established route.
+                    // The Fold port resolves to CVE-2026-99491 and nothing else, so
+                    // an external feed cannot put an untested DF run on that kernel.
+                    (DfPort.supports(firmware) || DfCatalog.isCve99491Payload(this))))
 
     /** Unique across sources, unlike [profileId], which two sources may both offer. */
     val selectionId: String
