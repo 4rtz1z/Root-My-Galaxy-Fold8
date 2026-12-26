@@ -62,7 +62,7 @@ module's kernel imports from `/proc/kallsyms`. On `F971BXXS5AZL5` every imported
 symbol exists, `kptr_restrict` is `0`, `dmesg_restrict` is `0`, and the module
 signature is not enforced.
 
-First activation is confirmed (1.5.7-fold8.1 development build): the module
+First activation is confirmed (1.5.7-fold8 development build): the module
 loaded and reported `v2.4.0`, with the LSM/sysfs hooks armed and the supercall
 available through its kprobe fallback. The module hides its own symbols, so an
 empty `kallsyms | grep susfs_guard` and `lsmod` is expected; check

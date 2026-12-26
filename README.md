@@ -61,7 +61,7 @@ and [`backends/README.md`](backends/README.md).
 
 ## Releases
 
-- **1.5.7-fold8.1** is the first stable fork release: upstream `1.5.7` plus the
+- **1.5.7-fold8** is the first stable fork release: upstream `1.5.7` plus the
   validated Galaxy Z Fold8 port. Download the signed APK from
   [Releases](https://github.com/4rtz1z/Root-My-Galaxy-Fold8/releases/latest).
 - CI builds appear as prereleases or Actions artifacts. They use the same
@@ -228,6 +228,11 @@ The `fold8` APK is signed with a different key than an earlier debug install
 from another machine or CI run, so one uninstall may be needed before installing
 it. The CI workflow caches its debug keystore, so later runs of that workflow
 share one signature.
+
+For a release build, the keystore must be PKCS12 and **`KEY_PASSWORD` must equal
+`KEYSTORE_PASSWORD`**; Java ignores a separate key password for PKCS12 and fails
+later with “keystore password was incorrect”. Paste every secret as a single
+line. The Release Build workflow validates the keystore before compiling.
 
 The APK keeps the application ID `dev.experimental.azhlroot` because the bundled
 DFRoot bridge contains that package's device-protected data path; changing the ID

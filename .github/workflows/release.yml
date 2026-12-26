@@ -78,6 +78,25 @@ jobs:
             echo "KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
+          # A PKCS12 keystore uses one password for the store and its key. Checking
+          # here turns a wrong or padded secret into a clear failure instead of a
+          # packaging error much later ("keystore password was incorrect").
+          case "$KEYSTORE_PASSWORD$KEY_PASSWORD" in
+            *$'\n'*|*$'\r'*)
+              echo "::error::A keystore secret contains a line break; paste each value as one line."
+              exit 1
+              ;;
+          esac
+          if [ "$KEYSTORE_PASSWORD" != "$KEY_PASSWORD" ]; then
+            echo "::error::KEY_PASSWORD must equal KEYSTORE_PASSWORD for a PKCS12 keystore."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" \
+              -alias "$KEY_ALIAS" >/dev/null; then
+            echo "::error::The keystore cannot be opened with KEYSTORE_PASSWORD and KEY_ALIAS. Re-check the four secrets; PKCS12 also needs KEY_PASSWORD == KEYSTORE_PASSWORD."
+            exit 1
+          fi
+
       # Before the tag, deliberately: this runs on the commit that is about to be tagged, and a
       # failure here leaves nothing behind. The other order leaves a tag with no release on it, which
       # is a mess to clean up by hand. The same suite gates the CI workflow's pre-releases.
