@@ -229,10 +229,8 @@ from another machine or CI run, so one uninstall may be needed before installing
 it. The CI workflow caches its debug keystore, so later runs of that workflow
 share one signature.
 
-For a release build, the keystore must be PKCS12 and **`KEY_PASSWORD` must equal
-`KEYSTORE_PASSWORD`**; Java ignores a separate key password for PKCS12 and fails
-later with “keystore password was incorrect”. Paste every secret as a single
-line. The Release Build workflow validates the keystore before compiling.
+Release signing uses a PKCS12 keystore supplied through the four secrets above;
+the Release Build workflow validates them before compiling.
 
 The APK keeps the application ID `dev.experimental.azhlroot` because the bundled
 DFRoot bridge contains that package's device-protected data path; changing the ID

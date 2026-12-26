@@ -25,3 +25,7 @@ keystore/
 *.keystore
 *.p12
 *.pfx
+
+# Offline maintainer notes (signing steps, local checklists) stay unpublished.
+/OFFLINE-NOTES.md
+/docs/local-*.md
