@@ -11,7 +11,7 @@
 [![Apache 2.0 license](docs/assets/readme/license.svg?v=2)](LICENSE)
 [![Repository checks](docs/assets/readme/repository-checks.svg?v=2)](https://github.com/4rtz1z/Root-My-Galaxy-Fold8/actions/workflows/repository-checks.yml)
 
-[![Download](docs/assets/readme/download.svg?v=3)](https://github.com/4rtz1z/Root-My-Galaxy-Fold8/actions)
+[![Download](docs/assets/readme/download.svg?v=3)](https://github.com/4rtz1z/Root-My-Galaxy-Fold8/releases/latest)
 
 [![Device guide](docs/assets/readme/documentation.svg?v=2)](docs/FOLD8-SUPPORT.md) &ensp;
 [![Report an issue](docs/assets/readme/issue.svg?v=2)](https://github.com/4rtz1z/Root-My-Galaxy-Fold8/issues/new)
@@ -56,6 +56,16 @@ Third-party components keep their own licenses; see
 [`app/src/main/cpp/cve99491/ORIGIN.md`](app/src/main/cpp/cve99491/ORIGIN.md),
 [`app/src/main/cpp/dirtyfrag/DF_ORIGIN.md`](app/src/main/cpp/dirtyfrag/DF_ORIGIN.md)
 and [`backends/README.md`](backends/README.md).
+
+<a id="release-channels"></a>
+
+## Releases
+
+- **1.5.7-fold8.1** is the first stable fork release: upstream `1.5.7` plus the
+  validated Galaxy Z Fold8 port. Download the signed APK from
+  [Releases](https://github.com/4rtz1z/Root-My-Galaxy-Fold8/releases/latest).
+- CI builds appear as prereleases or Actions artifacts. They use the same
+  package and, when the signing secrets are configured, the same release key.
 
 <a id="device-support"></a>
 
@@ -119,10 +129,10 @@ fully reboot before switching.
 
 | Backend | Driver / UAPI | Manager sources |
 |---|---|---|
-| KernelSU | `32776 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/50732644091/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/50732644091) |
-| KernelSU-Next | `33767 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/50348807581/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/50348807581) |
-| BakaSU | `35350 / 7` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/51069336447/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/51069336447) |
-| KowSU | `32803 / 7` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/50653182071) |
+| KernelSU | `32778 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/51957293983/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/51957293983) |
+| KernelSU-Next | `33769 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/51958879144/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/51958879144) |
+| BakaSU | `35353 / 7` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/51916724429/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/51916724429) |
+| KowSU | `32805 / 7` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/50653182071) |
 | SukiSU Nova | `35204 / 7` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35201-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
 
 Download the ZIP, extract it, and install the APK. For BakaSU choose the APK

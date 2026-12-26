@@ -57,17 +57,24 @@ before another try, and one backend per boot.
 
 SusFS is enabled for testing on `SM-F971B` with the bundled `F971BXXS5AZL5`
 (`p3cde1d4`) kernel. The shared guard module and loader are unchanged from the
-S26 bundle: the loader patches the kernel-required vermagic and resolves the
+upstream bundle: the loader patches the kernel-required vermagic and resolves the
 module's kernel imports from `/proc/kallsyms`. On `F971BXXS5AZL5` every imported
 symbol exists, `kptr_restrict` is `0`, `dmesg_restrict` is `0`, and the module
-signature is not enforced, so the prerequisites are in place. Device validation
-of the live SusFS API is still pending.
+signature is not enforced.
+
+First activation is confirmed (1.5.7-fold8.1 development build): the module
+loaded and reported `v2.4.0`, with the LSM/sysfs hooks armed and the supercall
+available through its kprobe fallback. The module hides its own symbols, so an
+empty `kallsyms | grep susfs_guard` and `lsmod` is expected; check
+`/sys/module/susfs_guard_lkm` as root instead. Reboot re-activation and the
+hiding features are still being validated.
 
 Steps:
 
 1. Root first and confirm the backend reports **Working**.
 2. Grant Root My Galaxy Fold8 superuser access in the manager.
-3. Open **Settings → SusFS** and activate.
+3. Turn the SusFS switch on **after** root is live: activation needs a root
+   shell. The switch also arms activation for the next successful root run.
 4. Accept only a live report (`version 2.x`, a variant, all nine required
    features). Repeat after a full reboot to confirm it restores.
 
