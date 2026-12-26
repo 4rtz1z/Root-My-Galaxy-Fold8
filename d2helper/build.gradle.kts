@@ -74,6 +74,12 @@ android {
             isDebuggable = false
             signingConfigs.getByName("release").storeFile?.let { signingConfig = signingConfigs.getByName("release") }
         }
+        // The app's Fold8 artifact embeds this companion by build type name, so
+        // that type has to exist here too: stageD2HelperFold8 depends on
+        // :d2helper:assembleFold8 and reads outputs/apk/fold8/d2helper-fold8.apk.
+        create("fold8") {
+            initWith(getByName("debug"))
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
