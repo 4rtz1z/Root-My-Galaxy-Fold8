@@ -118,6 +118,27 @@ internal object DfCatalog {
     fun forDevice(bytes: ByteArray, snapshot: DeviceSnapshot): List<TargetProfile> {
         val bundled = parse(bytes)
         val firmware = RootPort.firmwareFor(snapshot) ?: return bundled
+        if (firmware == DfPort.fold7Firmware) {
+            // Only the diabl0w daemon already has an Android 15 / 6.6 driver.
+            // Do not offer the other backends' Android 16-only builds here.
+            val template = bundled.single {
+                it.firmware == DfPort.firmwares.getValue("bzig") && it.flavor == KernelSuFlavor.Default
+            }
+            val identity = JSONArray(listOf(firmware.model, firmware.device, firmware.incremental,
+                firmware.kernelRelease, firmware.sdk, firmware.abi, firmware.pageSize)).toString()
+            val identityHash = MessageDigest.getInstance("SHA-256")
+                .digest(identity.toByteArray(Charsets.UTF_8)).toHex()
+            return listOf(template.copy(
+                profileId = "df-fold7-$identityHash-kernelsu",
+                displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / KernelSU (experimental)",
+                models = setOf(firmware.model),
+                kernelVersions = setOf(firmware.kernelRelease),
+                kernelSu = RemoteArtifact(DF_KSUD_ASSET, DF_KSUD_SIZE, sha256 = DF_KSUD_SHA256),
+                kernelSuVersion = null,
+                firmware = firmware,
+                sourceLabel = "Fold7 experimental DirtyFrag",
+            ))
+        }
         // The S26 family keeps DirtyFrag as an explicit alternative. SM-F971B is
         // CVE-only: the DirtyFrag chain and its 6.12 module have no evidence on
         // the 6.12.58 Fold kernel, so offering that route would be an untested
