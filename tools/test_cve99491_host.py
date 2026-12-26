@@ -138,14 +138,18 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertEqual(192, p["cred_alloc"])
         self.assertEqual(1, p["tested"], "CI 199 validated this exact profile on SM-S9480")
 
-    def test_fold8_profile_is_bundled_unvalidated(self):
-        # 1Root-S26 marks F971BXXS5AZL5 tested=0; only the F976B sibling carries a
-        # device report there. RMGU keeps tested=0 until an RMGU device run records
-        # one, and this line is what stops that being quietly upgraded.
+    def test_fold8_profile_is_bundled_and_validated(self):
+        # Upstream still marks F971BXXS5AZL5 tested=0. RMGU recorded three
+        # successful runs on SM-F971B, so the bundled profile carries tested=1
+        # and the provenance names that validation.
         p = profile(ASSETS / "profiles/F971BXXS5AZL5.profile")
         self.assertEqual("6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", p["release"])
-        self.assertEqual(0, p["tested"])
+        self.assertEqual(1, p["tested"])
         self.assertEqual(1120, p["signal_struct_size"])
+        validation = self.provenance["additional_profiles"]["F971BXXS5AZL5"]["rmgu_validated"]
+        self.assertIn("SM-F971B", validation)
+        self.assertIn("3/3", validation)
+        self.assertFalse(self.provenance["additional_profiles"]["F971BXXS5AZL5"]["tested_by_upstream"])
 
     def test_fold8_port_enables_one_model_and_binds_offsets_to_its_kernel_line(self):
         fold = (ROOT / "app/src/main/java/dev/busung/s25uroot/FoldPort.kt").read_text()

@@ -315,15 +315,15 @@ class Cve99491CatalogTest {
     )
 
     @Test fun bundledFoldProfilesKeepTheirRecordedDeviceStatus() {
-        // The S9480 TAIWAN BZL3 build was validated on a phone (issue #98, CI 199),
-        // while the Fold8 profile is still an upstream `tested=0` candidate: RMGU
-        // must not present it as a validated build until a device run says so.
+        // The S9480 TAIWAN BZL3 build was validated on a phone (issue #98, CI 199);
+        // the Fold8 profile was then validated on SM-F971B with three successful
+        // runs, so both record tested=1.
         val root = File("src/main/assets/cve99491/profiles")
         val s9480 = root.resolve("S9480ZHS6BZL3.profile").readLines()
             .single { it.startsWith("tested=") }
         assertEquals("tested=1", s9480)
         val fold = root.resolve("F971BXXS5AZL5.profile").readLines()
-        assertEquals("tested=0", fold.single { it.startsWith("tested=") })
+        assertEquals("tested=1", fold.single { it.startsWith("tested=") })
         assertEquals("release=6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
             fold.single { it.startsWith("release=") })
     }

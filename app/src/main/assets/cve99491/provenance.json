@@ -21,7 +21,8 @@
     "F971BXXS5AZL5": {
       "source": "1Root-S26 54a22eb395aadbf1db9cc1f9b8f6954deda2f578 app/assets/99491-profiles/F971BXXS5AZL5.profile",
       "tested_by_upstream": false,
-      "upstream_siblings": "F971USQS5AZL7 (SM-F971U) and F976BXXS5AZL5 (SM-F976B) carry the same p3cde1d4 offsets; this fork enables SM-F971B only"
+      "upstream_siblings": "F971USQS5AZL7 (SM-F971U) and F976BXXS5AZL5 (SM-F976B) carry the same p3cde1d4 offsets; this fork enables SM-F971B only",
+      "rmgu_validated": "SM-F971B, 3/3 successful runs on F971BXXS5AZL5, 2026-12-26"
     }
   },
   "toolchain": {
@@ -110,7 +111,7 @@
     {
       "path": "app/src/main/assets/cve99491/profiles/F971BXXS5AZL5.profile",
       "size": 655,
-      "sha256": "0e244564cef957b2be7b0cddf65042a22c0c6e3f612cfd908f606b4bee7c19c6"
+      "sha256": "ccd017de8b11db58de649cd1dc2897a7d92cecf5f98d8b1ff33f04dca01304d2"
     }
   ],
   "bridges": [

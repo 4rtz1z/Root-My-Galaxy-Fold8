@@ -85,13 +85,12 @@ internal object Cve99491Catalog {
             sha256 = "339fd75c62cb010ccbdd4d484581de8611720a4c01a6619e50eb23848784d340",
         ),
         // Galaxy Z Fold8 (SM-F971B, Build.DEVICE h8q) from 1Root-S26
-        // 54a22eb/app/assets/99491-profiles. The upstream profile says
-        // tested=0; F971U and F976B share these offsets but stay outside this
-        // fork's model gate. RMGU device validation is still pending.
+        // 54a22eb/app/assets/99491-profiles. Upstream says tested=0; RMGU
+        // validated this exact profile on SM-F971B with three successful runs.
         RuntimeProfile(
             build = "F971BXXS5AZL5",
             release = "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
-            sha256 = "0e244564cef957b2be7b0cddf65042a22c0c6e3f612cfd908f606b4bee7c19c6",
+            sha256 = "ccd017de8b11db58de649cd1dc2897a7d92cecf5f98d8b1ff33f04dca01304d2",
         ),
     )
 

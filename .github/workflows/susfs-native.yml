@@ -126,8 +126,8 @@ jobs:
           EXPECTED_SHA256="$(keytool -list -v -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" | awk '/SHA256:/ {print $2; exit}' | tr -d ':' | tr 'A-F' 'a-f')"
           test -n "$SIGNED_SHA256" && test "$SIGNED_SHA256" = "$EXPECTED_SHA256"
           mkdir -p candidate
-          cp "$APK" candidate/RootMyGalaxyUltra-susfs-maintenance-check.apk
-          sha256sum candidate/RootMyGalaxyUltra-susfs-maintenance-check.apk > candidate/SHA256SUMS.txt
+          cp "$APK" candidate/RootMyGalaxyFold8-susfs-maintenance-check.apk
+          sha256sum candidate/RootMyGalaxyFold8-susfs-maintenance-check.apk > candidate/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: RMGU-susfs-maintenance-check-${{ github.event.pull_request.head.sha }}

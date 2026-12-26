@@ -1,24 +1,21 @@
 # Documentation
 
-Start with the [project overview](../README.md) for the Galaxy S26, S26+,
-S26 Ultra and the Galaxy Z Fold8 (`SM-F971B`, CVE-2026-99491 only). The
-[device guide](S26-ULTRA-SUPPORT.md) lists regional model names and
-distinguishes automated checks from on-device results.
+Start with the [project overview](../README.md) for the Galaxy Z Fold8
+(`SM-F971B`). The [device guide](FOLD8-SUPPORT.md) lists the exact identity
+checks and distinguishes automated checks from on-device results.
 
-[Version 1.5.6](release-notes/1.5.6.md) is the first stable release to
-recognize the Exynos Galaxy S26 and S26+. Exynos support is experimental.
-On-device testing is pending for both phones on both chipsets.
+This fork ships one runtime profile, `F971BXXS5AZL5`, validated on `SM-F971B`
+with three successful runs. Only `SM-F971B` is enabled.
 
-Compare [release channels](../README.md#release-channels) or browse the
-[published builds](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases).
+Compare [builds](../README.md#build) or browse the
+[published builds](https://github.com/4rtz1z/Root-My-Galaxy-Fold8/actions).
 
 ## Guides and repository references
 
 | Topic | Reference |
 |---|---|
-| Device support and validation scope | [Galaxy S26 series support](S26-ULTRA-SUPPORT.md) |
+| Device support and validation scope | [Galaxy Z Fold8 support](FOLD8-SUPPORT.md) |
 | CVE-2026-99491 route | [Integration, safety and validation](cve-2026-99491.md) |
-| Before-unlock setting | [Root before first unlock](root-before-unlock.md) |
 | Download Mode helper | [D2 helper guide](d2-fix.md) |
 | Translations | [Localization](localization.md) |
 | Contributions and offline checks | [Contributing](../CONTRIBUTING.md) |

@@ -220,7 +220,7 @@ the exact source/command hashes are recorded in `ko/provenance.json`.
 ## License
 
 The vendored DirtyFrag component (userspace chain and kernel module) is
-GPL-2.0; `lkm/LICENSE` is the upstream copy. The rest of Root My Galaxy Ultra
+GPL-2.0; `lkm/LICENSE` is the upstream copy. The rest of Root My Galaxy Fold8
 remains under the repository's Apache-2.0 license. Keep the component's
 license notice with any redistribution of these files or the built modules.
 

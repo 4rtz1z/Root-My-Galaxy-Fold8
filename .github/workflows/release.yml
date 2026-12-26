@@ -244,8 +244,8 @@ jobs:
           set -euo pipefail
           VERSION_NAME="$(grep -oE 'appVersionBase[[:space:]]*=[[:space:]]*"[^"]+"' app/build.gradle.kts | head -n 1 | cut -d'"' -f2)"
           mkdir -p release-assets
-          cp app/build/outputs/apk/release/*.apk "release-assets/RootMyGalaxyUltra-${VERSION_NAME}.apk"
-          (cd release-assets && sha256sum "RootMyGalaxyUltra-${VERSION_NAME}.apk" > SHA256SUMS)
+          cp app/build/outputs/apk/release/*.apk "release-assets/RootMyGalaxyFold8-${VERSION_NAME}.apk"
+          (cd release-assets && sha256sum "RootMyGalaxyFold8-${VERSION_NAME}.apk" > SHA256SUMS)
 
       - name: Upload release build artifacts
         uses: actions/upload-artifact@v4
@@ -289,9 +289,9 @@ jobs:
             echo
             echo "## Updating"
             echo
-            echo "1. Install **RootMyGalaxyUltra-${VERSION_NAME}.apk** over the existing app; it uses the same package and release signing key."
+            echo "1. Install **RootMyGalaxyFold8-${VERSION_NAME}.apk** over the existing app; it uses the same package and release signing key."
             echo "2. Perform a **full reboot** to replace the loaded backend and SusFS module. A soft reboot keeps the existing kernel modules loaded."
-            echo "3. Activate root again through Root My Galaxy Ultra and enable SusFS in the updated app."
+            echo "3. Activate root again through Root My Galaxy Fold8 and enable SusFS in the updated app."
             echo
             echo "Use a manager compatible with the UAPI of your selected backend. Verified manager downloads are in the README. Updating the manager alone does not replace the loaded driver."
           } > release-notes.md
@@ -306,13 +306,13 @@ jobs:
 
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release edit "$TAG_NAME" \
-              --title "Root My Galaxy Ultra $TAG_NAME" \
+              --title "Root My Galaxy Fold8 $TAG_NAME" \
               --notes-file release-notes.md \
               --latest
             gh release upload "$TAG_NAME" release-assets/*.apk release-assets/SHA256SUMS --clobber
           else
             gh release create "$TAG_NAME" release-assets/*.apk release-assets/SHA256SUMS \
-              --title "Root My Galaxy Ultra $TAG_NAME" \
+              --title "Root My Galaxy Fold8 $TAG_NAME" \
               --notes-file release-notes.md \
               --latest
           fi

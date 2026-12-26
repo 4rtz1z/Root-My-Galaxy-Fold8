@@ -153,7 +153,7 @@ jobs:
           # The run number is in the asset name so two CI downloads of the same version differ.
           mkdir -p ci-release
           cp app/build/outputs/apk/release/*.apk \
-            "ci-release/RootMyGalaxyUltra-${VERSION_NAME}-ci${GITHUB_RUN_NUMBER}.apk"
+            "ci-release/RootMyGalaxyFold8-${VERSION_NAME}-ci${GITHUB_RUN_NUMBER}.apk"
           # Debug APKs remain Actions artifacts; public pre-releases carry only production builds.
 
       - name: Publish pre-release
@@ -167,7 +167,7 @@ jobs:
           VERSION_NAME="$(grep -oE 'appVersionBase[[:space:]]*=[[:space:]]*"[^"]+"' app/build.gradle.kts | head -n 1 | cut -d'"' -f2)"
           TAG="ci-${VERSION_NAME}-${GITHUB_RUN_NUMBER}"
           TITLE="CI build ${VERSION_NAME} (${GITHUB_RUN_NUMBER})"
-          APK="ci-release/RootMyGalaxyUltra-${VERSION_NAME}-ci${GITHUB_RUN_NUMBER}.apk"
+          APK="ci-release/RootMyGalaxyFold8-${VERSION_NAME}-ci${GITHUB_RUN_NUMBER}.apk"
           SHORT_SHA="$(echo "$GITHUB_SHA" | cut -c1-7)"
 
           {
@@ -193,9 +193,9 @@ jobs:
             echo
             echo "## Updating"
             echo
-            echo "1. Install **RootMyGalaxyUltra-${VERSION_NAME}-ci${GITHUB_RUN_NUMBER}.apk** over the existing app; it uses the same package and release signing key."
+            echo "1. Install **RootMyGalaxyFold8-${VERSION_NAME}-ci${GITHUB_RUN_NUMBER}.apk** over the existing app; it uses the same package and release signing key."
             echo "2. Perform a **full reboot** to replace the loaded backend and SusFS module. A soft reboot keeps the existing kernel modules loaded."
-            echo "3. Activate root again through Root My Galaxy Ultra and enable SusFS in the updated app."
+            echo "3. Activate root again through Root My Galaxy Fold8 and enable SusFS in the updated app."
             echo
             echo "Use a manager compatible with the UAPI of your selected backend. Verified manager downloads are in the README. Updating the manager alone does not replace the loaded driver."
           } > ci-release/notes.md

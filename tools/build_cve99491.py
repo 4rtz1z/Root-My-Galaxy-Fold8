@@ -204,6 +204,7 @@ def write_provenance(data: bytes) -> None:
                 "upstream_siblings": "F971USQS5AZL7 (SM-F971U) and F976BXXS5AZL5 "
                                      "(SM-F976B) carry the same p3cde1d4 offsets; this fork "
                                      "enables SM-F971B only",
+                "rmgu_validated": "SM-F971B, 3/3 successful runs on F971BXXS5AZL5, 2026-12-26",
             },
         },
         "toolchain": {

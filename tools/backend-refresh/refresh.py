@@ -436,9 +436,9 @@ def prepare_release(source, work, config):
              '- Firmware support and exploit/bridge files are unchanged. The refreshed backend revisions still need device testing.',
              '- SusFS keeps its existing configuration. Installed-app/package-list visibility is a separate layer.', '',
              '## Updating', '',
-             f'1. Install **RootMyGalaxyUltra-{version}.apk** over the existing app; it uses the same package and release signing key.',
+             f'1. Install **RootMyGalaxyFold8-{version}.apk** over the existing app; it uses the same package and release signing key.',
              '2. Perform a **full reboot** to replace the loaded backend and SusFS module. A soft reboot keeps the existing kernel modules loaded.',
-             '3. Activate root again through Root My Galaxy Ultra and enable SusFS in the updated app.', '',
+             '3. Activate root again through Root My Galaxy Fold8 and enable SusFS in the updated app.', '',
              'Use a manager matching the UAPI shown for your selected backend. Updating the manager alone does not replace the loaded driver.', '']
     notes = '\n'.join(rows)
     curated = source / 'docs/release-notes' / f'{version}.md'

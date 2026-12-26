@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the android16-6.12 DirtyFrag LKM variants for Root My Galaxy Ultra.
+"""Build the android16-6.12 DirtyFrag LKM variants for Root My Galaxy Fold8.
 
 The module source is vendored from diabl0w/DFRoot at 7a6513a (v4.7 plus the
 libbase hook fallback), GPL-2.0. Upstream's module execs a bootstrap binary;

@@ -660,7 +660,7 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
     def test_release_assets_are_verified_by_name_and_size(self):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            apk = work / 'RootMyGalaxyUltra-1.2.24.apk'
+            apk = work / 'RootMyGalaxyFold8-1.2.24.apk'
             compat = work / 'apply-matched-backends.patch'
             apk.write_bytes(b'apk')
             compat.write_bytes(b'patchbytes')

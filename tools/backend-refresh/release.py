@@ -200,7 +200,7 @@ def sign(result):
     for name in required:
         if not os.environ.get(name):
             raise ValueError(f'Required repository secret is not configured: {name}')
-    output = result / f'RootMyGalaxyUltra-{info["version"]}.apk'
+    output = result / f'RootMyGalaxyFold8-{info["version"]}.apk'
     with tempfile.TemporaryDirectory(dir=os.environ.get('RUNNER_TEMP')) as directory:
         key = Path(directory) / 'release.p12'
         encoded = ''.join(os.environ['KEYSTORE_BASE64'].split())
@@ -255,7 +255,7 @@ def check_release_assets(tag, assets):
 def publish(result, branch):
     info = metadata(result)
     signed = json.loads((result / 'signed-apk.json').read_text())
-    if signed['file'] != f'RootMyGalaxyUltra-{info["version"]}.apk':
+    if signed['file'] != f'RootMyGalaxyFold8-{info["version"]}.apk':
         raise ValueError('Unexpected signed APK filename')
     apk = result / signed['file']
     if record(apk.read_bytes()) != {k: signed[k] for k in ('size', 'sha256')}:
@@ -282,7 +282,7 @@ def publish(result, branch):
     # the draft bound to it, so an empty draft is not visible and the checked
     # per-file uploads below can never publish half a release.
     subprocess.run(['gh', 'release', 'create', tag, '--verify-tag', '--draft',
-                    '--title', 'Root My Galaxy Ultra ' + tag, '--notes-file', result / 'release-notes.md'],
+                    '--title', 'Root My Galaxy Fold8 ' + tag, '--notes-file', result / 'release-notes.md'],
                    cwd=PROJECT, check=True)
     for path in assets:
         subprocess.run(['gh', 'release', 'upload', tag, str(path)], cwd=PROJECT, check=True)
