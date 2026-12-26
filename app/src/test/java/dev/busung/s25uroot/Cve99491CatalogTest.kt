@@ -373,7 +373,8 @@ class Cve99491CatalogTest {
         assertTrue(targets.none { DfCatalog.isDirtyFragPayload(it) && it.matches(foldDevice) })
         assertFalse(showsBeforeUnlockSwitch(foldDevice, targets, flavor))
         assertTrue(cveIsTheDefaultMethod(foldDevice.kernelRelease))
-        assertTrue(susfsTargetFor(foldDevice) is SusfsTarget.Unsupported)
+        // SusFS is enabled for testing on this exact Fold8 kernel.
+        assertEquals(SusfsTarget.Supported, susfsTargetFor(foldDevice))
     }
 
     @Test fun otherFoldModelsStayRefused() {

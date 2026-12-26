@@ -91,13 +91,14 @@ internal fun susfsTargetFor(device: DeviceSnapshot): SusfsTarget {
     if (device.machine != "aarch64" || device.abi != "arm64-v8a" || device.pageSize != 4096L) {
         return SusfsTarget.Unsupported("SusFS requires an ARM64 kernel with 4 KB pages.")
     }
-    // The Fold8 port has one validated profile. Unlike the S26 family, an unknown
-    // Fold prebuilt is not assumed to carry the same hooks, so it stays refused
-    // until a new profile and device run exist.
+    // The Fold8 port has one validated profile. Resolving to any bundled profile
+    // is not enough: an S26 prebuilt on the same kernel line must not enable SusFS
+    // on a Fold, so the resolved build has to be the Fold profile.
     if (device.model.equals("SM-F971B", ignoreCase = true) ||
         device.model.equals("SM-F971B/DS", ignoreCase = true)
     ) {
-        if (Cve99491Catalog.forKernel(device.kernelRelease) == null) {
+        val foldProfile = Cve99491Catalog.forKernel(device.kernelRelease)
+        if (foldProfile == null || !foldProfile.build.startsWith("F971B")) {
             return SusfsTarget.Unsupported(
                 "SusFS is enabled for SM-F971B on the bundled F971BXXS5AZL5 kernel only. " +
                     "Reported kernel: ${device.kernelRelease}.")
