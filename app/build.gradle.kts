@@ -132,6 +132,19 @@ android {
             // pre-release was an artifact nobody could test with.
             signingConfigs.getByName("release").storeFile?.let { signingConfig = signingConfigs.getByName("release") }
         }
+        // The Fold8 test artifact: the same code as debug, built non-debuggable.
+        // Android's 16 KB page-size compatibility dialog is shown for debuggable
+        // installs, and the APK still carries 4 KB-aligned upstream tool binaries
+        // (the Fold8 itself uses 4 KB pages), so a non-debuggable build is the
+        // artifact to install. Signed with the release key when configured,
+        // otherwise the local debug key.
+        create("fold8") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("release").storeFile?.let {
+                signingConfigs.getByName("release")
+            } ?: signingConfigs.getByName("debug")
+        }
     }
 
     // An unsigned release APK builds happily and then fails at install time, which is

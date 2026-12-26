@@ -4,6 +4,9 @@ project(s25u_native LANGUAGES C ASM)
 add_library(s25u_native SHARED native_probe.c)
 target_compile_options(s25u_native PRIVATE -O2 -Wall -Wextra -Werror)
 target_link_libraries(s25u_native PRIVATE log)
+# 16 KB page-compatible segments. The device uses 4 KB pages, but aligning the
+# LOAD segments to 16 KB is what the Android page-size checker expects.
+target_link_options(s25u_native PRIVATE "-Wl,-z,max-page-size=16384")
 
 # DirtyFrag exploit (diabl0w/DFRoot) - see dirtyfrag/DF_ORIGIN.md.
 # A second native library; the M3Q flow (s25u_native) is untouched.

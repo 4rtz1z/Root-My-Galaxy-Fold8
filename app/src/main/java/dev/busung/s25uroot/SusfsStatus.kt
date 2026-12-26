@@ -75,7 +75,8 @@ internal sealed interface SusfsTarget {
 }
 
 private val susfsFamilyModel =
-    Regex("SM-S94[278][A-Z0-9]{1,2}(?:/DS)?|SC-51G|SCG36|SC-52G|SCG38|SC-53G|SCG37", RegexOption.IGNORE_CASE)
+    Regex("SM-S94[278][A-Z0-9]{1,2}(?:/DS)?|SM-F971B(?:/DS)?|SC-51G|SCG36|SC-52G|SCG38|SC-53G|SCG37",
+        RegexOption.IGNORE_CASE)
 private val susfsFamilyDevices = setOf("m1q", "m1s", "m2q", "m2s", "m3q")
 private val susfsKernelSeries = Regex("6\\.12\\.[0-9]+-android16-[0-9]+(?:[-+].*)?")
 
@@ -85,10 +86,22 @@ internal fun susfsTargetFor(device: DeviceSnapshot): SusfsTarget {
         return SusfsTarget.Unsupported("SusFS is built for Samsung devices.")
     }
     if (!susfsFamilyModel.matches(device.model) && device.device !in susfsFamilyDevices) {
-        return SusfsTarget.Unsupported("SusFS is built for the Samsung Galaxy S26 family.")
+        return SusfsTarget.Unsupported("SusFS is built for the Samsung Galaxy S26 family and the Fold8.")
     }
     if (device.machine != "aarch64" || device.abi != "arm64-v8a" || device.pageSize != 4096L) {
         return SusfsTarget.Unsupported("SusFS requires an ARM64 kernel with 4 KB pages.")
+    }
+    // The Fold8 port has one validated profile. Unlike the S26 family, an unknown
+    // Fold prebuilt is not assumed to carry the same hooks, so it stays refused
+    // until a new profile and device run exist.
+    if (device.model.equals("SM-F971B", ignoreCase = true) ||
+        device.model.equals("SM-F971B/DS", ignoreCase = true)
+    ) {
+        if (Cve99491Catalog.forKernel(device.kernelRelease) == null) {
+            return SusfsTarget.Unsupported(
+                "SusFS is enabled for SM-F971B on the bundled F971BXXS5AZL5 kernel only. " +
+                    "Reported kernel: ${device.kernelRelease}.")
+        }
     }
     return susfsKernelIssue(device.kernelRelease)?.let { SusfsTarget.Unsupported(it) }
         ?: SusfsTarget.Supported

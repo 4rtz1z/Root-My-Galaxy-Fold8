@@ -4,10 +4,13 @@ name: Fold8 CI build
 #
 # The upstream CI Build workflow publishes signed APKs and needs the release
 # keystore secrets. This workflow is the artifact-only fallback: it runs the same
-# payload qualification and unit tests and uploads a debug APK, with no signing
-# secrets. A debug APK that is not signed with a stable key cannot update over a
-# previous install, so use the upstream CI Build with the keystore secrets when a
-# stable signature matters.
+# payload qualification and unit tests and uploads a non-debuggable `fold8` APK,
+# with no signing secrets. Android shows its 16 KB page-size compatibility dialog
+# for debuggable installs only, so this is the artifact to install on the phone.
+#
+# The stock debug keystore is cached so repeated runs keep one signature when no
+# release keystore is configured. Use the upstream CI Build with the keystore
+# secrets for a release-key signature.
 on:
   workflow_dispatch:
   push:
@@ -23,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    name: Fold8 debug build
+    name: Fold8 build
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -45,6 +48,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Keep one debug signing key across runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fold8-debug-keystore-v1
+
       - name: Rebuild and qualify the CVE-2026-99491 payload
         run: |
           python3 tools/build_cve99491.py --ndk "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/28.2.13676358"
@@ -54,13 +63,13 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon
 
-      - name: Build the debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Build the non-debuggable APK
+        run: ./gradlew assembleFold8 --no-daemon
 
-      - name: Upload the debug APK
+      - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
-          name: fold8-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: fold8-apk
+          path: app/build/outputs/apk/fold8/*.apk
           if-no-files-found: error
           retention-days: 14

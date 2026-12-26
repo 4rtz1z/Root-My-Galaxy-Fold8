@@ -65,6 +65,11 @@ and [`backends/README.md`](backends/README.md).
 |---|---|---|---|---|---|
 | Galaxy Z Fold8 | `SM-F971B` | `h8q` | `F971BXXS5AZL5` | `6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k` | CVE-2026-99491 |
 
+The Fold8 uses **4 KB pages**. Install the non-debuggable `fold8` build: Android
+shows its 16 KB page-size compatibility dialog for debuggable installs, because
+some bundled upstream tool binaries keep their original 4 KB alignment. That
+dialog is informational on this device; it does not affect root.
+
 The bundled profile was validated on `SM-F971B` with **three successful runs on
 `F971BXXS5AZL5` (3/3)**. The profile file records `tested=1`, and
 [`provenance.json`](app/src/main/assets/cve99491/provenance.json) records that
@@ -130,10 +135,17 @@ not replace the loaded driver.
 
 ## SusFS
 
-SusFS is **not enabled for the Galaxy Z Fold8 yet**. The app ships the shared
-module, but the Fold8 kernel has no activation evidence, so the option stays
-unavailable until that work is done and validated. Nothing in the current build
-activates SusFS on this device.
+SusFS is **enabled for testing on `SM-F971B`** with the bundled
+`F971BXXS5AZL5` / `p3cde1d4` kernel. The shared module is the same one the S26
+port ships; its loader resolves the kernel symbols at runtime, and every symbol
+this build imports exists on the Fold8 kernel. Device validation of SusFS
+activation is still in progress, so the option is marked experimental.
+
+Use it only after root is confirmed working: grant Root My Galaxy Fold8
+superuser access in the selected manager, open **Settings → SusFS**, and
+activate. A failed activation cannot touch the boot image; fully reboot to
+return to a clean kernel state. Capture the activation report and
+`dmesg | tail -50` if it fails.
 
 <a id="settings"></a>
 
@@ -185,25 +197,36 @@ Windows / PowerShell:
 git clone https://github.com/4rtz1z/Root-My-Galaxy-Fold8.git
 cd Root-My-Galaxy-Fold8
 # local.properties: sdk.dir=C:/Users/YOUR_USER/AppData/Local/Android/Sdk
-.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:assembleFold8
 ```
 
 Linux / macOS:
 
 ```sh
-sh ./gradlew :app:assembleDebug
+sh ./gradlew :app:assembleFold8
 ```
 
-Release builds need `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
-`KEY_PASSWORD`, or the ignored `keystore/keystore.properties`. The APK keeps the
-application ID `dev.experimental.azhlroot` because the bundled DFRoot bridge
-contains that package's device-protected data path; changing the ID requires
-rebuilding and re-pinning those bridges, which this fork does not do.
+`assembleFold8` produces a **non-debuggable** APK. Use it on the phone:
+debuggable installs trigger Android's 16 KB page-size compatibility dialog
+(informational on the Fold8's 4 KB pages). To debug a build, use
+`assembleDebug`. A release build (`assembleRelease`) needs `KEYSTORE_FILE`,
+`KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`, or the ignored
+`keystore/keystore.properties`; the `fold8` build type uses that key when it is
+configured and the local debug key otherwise.
+
+The `fold8` APK is signed with a different key than an earlier debug install
+from another machine or CI run, so one uninstall may be needed before installing
+it. The CI workflow caches its debug keystore, so later runs of that workflow
+share one signature.
+
+The APK keeps the application ID `dev.experimental.azhlroot` because the bundled
+DFRoot bridge contains that package's device-protected data path; changing the ID
+requires rebuilding and re-pinning those bridges, which this fork does not do.
 
 ### Automatic builds
 
-- `.github/workflows/fold8-build.yml` builds a debug APK artifact without signing
-  secrets (also available through **Run workflow**).
+- `.github/workflows/fold8-build.yml` builds a non-debuggable `fold8` APK
+  artifact without signing secrets (also available through **Run workflow**).
 - The upstream `CI Build` and `Release Build` workflows publish signed APKs when
   the four signing secrets above are configured.
 

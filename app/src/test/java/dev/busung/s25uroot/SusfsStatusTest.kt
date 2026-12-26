@@ -86,6 +86,28 @@ class SusfsStatusTest {
     }
     private fun device() = DeviceSnapshot("samsung", "SM-S948B", "m3q", "6.12.69-android16-6-pb4d3caf-abogkiS948BXXS4BZIG-4k", "version", "aarch64", "BZIG", "fp", "17", 37, "arm64-v8a", 4096)
     private fun bzid() = device().copy(model = "SM-S948W", incremental = "S948WVLU4BZID", kernelRelease = "6.12.69-android16-6-pee899be-abogkiS948USQU4BZID-4k")
+    private fun fold8() = DeviceSnapshot("samsung", "SM-F971B", "h8q",
+        "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k", "version", "aarch64",
+        "F971BXXS5AZL5", "fp", "16", 37, "arm64-v8a", 4096)
+
+    @Test fun fold8UsesTheSharedBundleOnlyOnItsBundledKernel() {
+        assertEquals(SusfsTarget.Supported, susfsTargetFor(fold8()))
+        // The model is enabled, but only the bundled p3cde1d4 profile has evidence.
+        listOf(
+            "6.12.69-android16-6-p84ec37b-abogkiF971BXXS5AZL5-4k",
+            "6.12.58-android16-6-p84ec37b-abogkiF971BXXS5AZL5-4k",
+            "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS6AZL6-16k",
+        ).forEach { release ->
+            assertTrue(release, susfsTargetFor(fold8().copy(kernelRelease = release)) is SusfsTarget.Unsupported)
+        }
+        // Other Fold models share the kernel but are not enabled.
+        listOf("SM-F976B", "SM-F971U").forEach { model ->
+            assertTrue(model, susfsTargetFor(fold8().copy(model = model)) is SusfsTarget.Unsupported)
+        }
+        // 4 KB / ARM64 requirements apply the same way.
+        assertTrue(susfsTargetFor(fold8().copy(pageSize = 16384)) is SusfsTarget.Unsupported)
+        assertTrue(susfsTargetFor(fold8().copy(abi = "armeabi-v7a")) is SusfsTarget.Unsupported)
+    }
     @Test fun sharedBundleServesAllS26UltraRegions() {
         val regions = listOf(
             device(), bzid(),

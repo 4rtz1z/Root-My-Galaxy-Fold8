@@ -55,11 +55,37 @@ before another try, and one backend per boot.
 
 ## SusFS
 
-SusFS is not enabled for the Fold8 yet. The shared module and loader already
-detect Samsung 6.12 kernels, but the allowlist does not include `SM-F971B` and no
-device activation has been recorded. Enabling it needs the native bundle built
-and verified against this kernel, a device run proving the live SusFS API, and
-the allowlist and documentation updated together.
+SusFS is enabled for testing on `SM-F971B` with the bundled `F971BXXS5AZL5`
+(`p3cde1d4`) kernel. The shared guard module and loader are unchanged from the
+S26 bundle: the loader patches the kernel-required vermagic and resolves the
+module's kernel imports from `/proc/kallsyms`. On `F971BXXS5AZL5` every imported
+symbol exists, `kptr_restrict` is `0`, `dmesg_restrict` is `0`, and the module
+signature is not enforced, so the prerequisites are in place. Device validation
+of the live SusFS API is still pending.
+
+Steps:
+
+1. Root first and confirm the backend reports **Working**.
+2. Grant Root My Galaxy Fold8 superuser access in the manager.
+3. Open **Settings → SusFS** and activate.
+4. Accept only a live report (`version 2.x`, a variant, all nine required
+   features). Repeat after a full reboot to confirm it restores.
+
+Rollback: the module is loaded at runtime and is not part of the boot image, so
+a full reboot returns to a clean kernel. If activation fails, keep the report and
+`dmesg | tail -50`; do not retry in the same boot.
+
+## 16 KB page size and the install dialog
+
+The Fold8 runs **4 KB pages**, and this port is built for that. Some bundled
+upstream tool binaries (the M3Q/AZHL helpers and the SusFS loader/status tools)
+keep their original 4 KB ELF alignment; newly built libraries (CMake output,
+`libcve43499root.so` on its next rebuild) use 16 KB-aligned segments. Android
+shows its "App Compatibility / isn't 16 KB compatible" dialog for **debuggable**
+installs only, so install `assembleFold8` (non-debuggable) and the dialog does
+not appear. On a 4 KB device it is informational either way. Installing that APK
+over an earlier debug build from another key needs one uninstall; the CI
+workflow caches its debug keystore so later runs share a signature.
 
 ## Application identity
 
