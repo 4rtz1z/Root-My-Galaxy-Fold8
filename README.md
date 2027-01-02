@@ -4,7 +4,7 @@
 
 # Root My Galaxy Fold8
 
-**Temporary root for the Samsung Galaxy Z Fold8 (`SM-F971B`).**
+**Temporary root for the Samsung Galaxy Z Fold8 (`SM-F971B`, `SM-F971U`, `SM-F971U1` and `SM-F976B`).**
 
 ![Android 16+](docs/assets/readme/android.svg?v=2)
 ![Galaxy Z Fold8](docs/assets/readme/device.svg?v=1)
@@ -37,7 +37,9 @@ with any redistribution:
 - **[jonrazta89 / 1Root-S26](https://github.com/jonrazta89/1Root-S26)** — the
   CVE-2026-99491 runnable port and the runtime profile format; the
   `F971BXXS5AZL5` offset profile is imported from commit
-  [`54a22eb`](https://github.com/jonrazta89/1Root-S26/tree/54a22eb395aadbf1db9cc1f9b8f6954deda2f578/app/assets/99491-profiles)
+  [`54a22eb`](https://github.com/jonrazta89/1Root-S26/tree/54a22eb395aadbf1db9cc1f9b8f6954deda2f578/app/assets/99491-profiles),
+  and `F971USQS5AZL7` / `F976BXXS5AZL5` from commit
+  [`a640b53`](https://github.com/jonrazta89/1Root-S26/tree/a640b53290440d954a99ce591cc417df1621d27e/app/assets/99491-profiles)
   (MIT). The exploit sources are pinned from `v1.2`
   (`a569e377eaa0f7a361e12bfc75b4311d35ae624f`).
 - **woshigenm** — original CVE-2026-99491 research and proof of concept.
@@ -69,37 +71,52 @@ and [`backends/README.md`](backends/README.md).
 
 <a id="device-support"></a>
 
-## Supported device
+## Supported devices
 
-| Phone | Model | Codename | Firmware | Kernel | Root method |
-|---|---|---|---|---|---|
-| Galaxy Z Fold8 | `SM-F971B` | `h8q` | `F971BXXS5AZL5` | `6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k` | CVE-2026-99491 |
+Only `SM-F971B` has device evidence in this fork. The other three rows ship the
+same Fold8 kernel image and are bundled as **untested**: they are enabled, but
+no RMGU run has been recorded on those models yet.
+
+| Phone | Model | Codename | Firmware | Kernel | Root method | Status |
+|---|---|---|---|---|---|---|
+| Galaxy Z Fold8 | `SM-F971B` (dual-SIM units report `SM-F971B/DS`) | `h8q` | `F971BXXS5AZL5` | `6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k` | CVE-2026-99491 | **Validated** · `tested=1` (3/3 runs) |
+| Galaxy Z Fold8 (US) | `SM-F971U` | `h8q` | `F971USQS5AZL7` | `6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k` | CVE-2026-99491 | **Untested** · `tested=0` |
+| Galaxy Z Fold8 (US unlocked) | `SM-F971U1` | `h8q` | `F971U1UES5AZL7` | `6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k` (US kernel) | CVE-2026-99491 | **Untested** · `tested=0` |
+| Galaxy Z Fold8 | `SM-F976B` | `h8q` | `F976BXXS5AZL5` | `6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k` | CVE-2026-99491 | **Untested** · `tested=0` |
+
+`SM-F971W` and every other Fold or Galaxy model are **not** supported, even on
+the same kernel image.
 
 The Fold8 uses **4 KB pages**. Install the non-debuggable `fold8` build: Android
 shows its 16 KB page-size compatibility dialog for debuggable installs, because
 some bundled upstream tool binaries keep their original 4 KB alignment. That
 dialog is informational on this device; it does not affect root.
 
-The bundled profile was validated on `SM-F971B` with **three successful runs on
-`F971BXXS5AZL5` (3/3)**. The profile file records `tested=1`, and
-[`provenance.json`](app/src/main/assets/cve99491/provenance.json) records that
-device validation beside the pinned artifact hashes.
+The three firmware builds share one kernel image and one set of offsets: the
+upstream `.ko-syms.txt` files match in all 251 link-time symbols and differ only
+in their `# kernel_release:` header. The offsets were validated on `SM-F971B`
+with three successful runs on `F971BXXS5AZL5` (3/3), so that profile records
+`tested=1`. `F971USQS5AZL7` and `F976BXXS5AZL5` reuse those offsets and record
+`tested=0`. Untested means exactly that: an unexpected result there is a bug
+report to open, not a surprise.
+[`provenance.json`](app/src/main/assets/cve99491/provenance.json) records each
+source, hash and validation.
 
 Requirements:
 
 | Field | Requirement |
 |---|---|
 | Manufacturer | Samsung |
-| Model / codename | `SM-F971B` / `h8q` |
+| Model / codename | `SM-F971B`, `SM-F971U`, `SM-F971U1` or `SM-F976B` / `h8q` |
 | Architecture / ABI | aarch64 / `arm64-v8a` |
 | Page size | 4096 bytes |
 | Android SDK | API 36 or newer (validated on API 37) |
 | Kernel | `android16` / Linux `6.12` with the bundled `p3cde1d4` prebuilt |
 | Shizuku | Required, started as shell UID 2000 through wireless debugging |
 
-Only `SM-F971B` is enabled. `SM-F971U`, `SM-F976B` and every other Fold or
-Galaxy model are refused even when they share the same kernel image, and no
-firmware update is assumed to be compatible. See the
+`SM-F971W` and every other Fold or Galaxy model are refused even when they share
+the same kernel image, as is a Fold model reporting a codename other than
+`h8q`; no firmware update is assumed to be compatible. See the
 **[device guide](docs/FOLD8-SUPPORT.md)** for the exact identity checks.
 
 <a id="getting-started"></a>
@@ -145,11 +162,13 @@ not replace the loaded driver.
 
 ## SusFS
 
-SusFS is **enabled for testing on `SM-F971B`** with the bundled
-`F971BXXS5AZL5` / `p3cde1d4` kernel. The shared module is the same one the S26
+SusFS is **enabled for testing on the Fold8 family** (`SM-F971B`, `SM-F971U`,
+`SM-F971U1`, `SM-F976B`) with a bundled `F971BXXS5AZL5` / `F971USQS5AZL7` /
+`F976BXXS5AZL5` `p3cde1d4` kernel. The shared module is the same one the S26
 port ships; its loader resolves the kernel symbols at runtime, and every symbol
-this build imports exists on the Fold8 kernel. Device validation of SusFS
-activation is still in progress, so the option is marked experimental.
+this build imports exists on the Fold8 kernel. Activation was recorded on
+`SM-F971B`; the other three models are unvalidated (`tested=0`), so the option
+stays experimental.
 
 Use it only after root is confirmed working: grant Root My Galaxy Fold8
 superuser access in the selected manager, open **Settings → SusFS**, and
@@ -180,7 +199,7 @@ shell-domain Shizuku service, which does not exist at the lock screen.
 
 | Symptom | What to check |
 |---|---|
-| Unsupported device or kernel | The model must be `SM-F971B`/`h8q` on a bundled `p3cde1d4` kernel. Include the firmware and `uname -r` in any report. |
+| Unsupported device or kernel | The model must be `SM-F971B`, `SM-F971U`, `SM-F971U1` or `SM-F976B` on `h8q` with a bundled `p3cde1d4` kernel. Include the firmware and `uname -r` in any report. |
 | Shizuku is refused | Start Shizuku through wireless debugging so it runs as shell UID 2000; a root-started Shizuku service is not accepted. |
 | Failed attempt, freeze or reboot | Fully reboot before trying again. Keep the failed run log; repeated retries in one boot are not a recovery method. |
 | Root works, but a module does not | Check the module's requirements and the manager logs. Successful root does not confirm that every module initialized. |

@@ -3586,7 +3586,7 @@ private fun SettingsPage(
     val scope = rememberCoroutineScope()
     // Settings follow the existing firmware/method match, not the Android version label.
     val isAzhlDevice = AzhlPort.identity.matches(device)
-    // Every family this fork can root, including the CVE-only SM-F971B port.
+    // Every family this fork can root, including the CVE-only Fold8 port.
     val isBundledFamilyDevice = RootPort.matches(device)
     val isCveDevice = runPlan().methodLabel == "CVE-2026-99491"
     val isAppDfDevice = isBundledFamilyDevice && !isCveDevice

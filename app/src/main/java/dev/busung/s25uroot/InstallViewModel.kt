@@ -663,7 +663,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         val initialRefusal = if (!AppPreferences.hasKernelsuFlavorChoice(app)) {
             app.getString(R.string.backend_choice_required)
         } else {
-            // The known AZHL port, the S26 family and SM-F971B pass.
+            // The known AZHL port, the S26 family and the Fold8 family pass.
             val snapshot = DeviceSnapshot.current()
             if (AzhlPort.identity.matches(snapshot) || RootPort.matches(snapshot)) null
             else RootPort.identityRefusal(snapshot)

@@ -75,8 +75,12 @@ internal sealed interface SusfsTarget {
 }
 
 private val susfsFamilyModel =
-    Regex("SM-S94[278][A-Z0-9]{1,2}(?:/DS)?|SM-F971B(?:/DS)?|SC-51G|SCG36|SC-52G|SCG38|SC-53G|SCG37",
+    Regex("SM-S94[278][A-Z0-9]{1,2}(?:/DS)?|SC-51G|SCG36|SC-52G|SCG38|SC-53G|SCG37",
         RegexOption.IGNORE_CASE)
+
+/** The Fold8 models this fork enables; each one resolves to a bundled Fold profile. */
+private val susfsFoldModel =
+    Regex("SM-F(971B|971U1?|976B)(?:/DS)?", RegexOption.IGNORE_CASE)
 private val susfsFamilyDevices = setOf("m1q", "m1s", "m2q", "m2s", "m3q")
 private val susfsKernelSeries = Regex("6\\.12\\.[0-9]+-android16-[0-9]+(?:[-+].*)?")
 
@@ -85,22 +89,25 @@ internal fun susfsTargetFor(device: DeviceSnapshot): SusfsTarget {
     if (!device.manufacturer.equals("samsung", ignoreCase = true)) {
         return SusfsTarget.Unsupported("SusFS is built for Samsung devices.")
     }
-    if (!susfsFamilyModel.matches(device.model) && device.device !in susfsFamilyDevices) {
+    if (!susfsFamilyModel.matches(device.model) && !susfsFoldModel.matches(device.model) &&
+        device.device !in susfsFamilyDevices
+    ) {
         return SusfsTarget.Unsupported("SusFS is built for the Samsung Galaxy S26 family and the Fold8.")
     }
     if (device.machine != "aarch64" || device.abi != "arm64-v8a" || device.pageSize != 4096L) {
         return SusfsTarget.Unsupported("SusFS requires an ARM64 kernel with 4 KB pages.")
     }
-    // The Fold8 port has one validated profile. Resolving to any bundled profile
-    // is not enough: an S26 prebuilt on the same kernel line must not enable SusFS
-    // on a Fold, so the resolved build has to be the Fold profile.
-    if (device.model.equals("SM-F971B", ignoreCase = true) ||
-        device.model.equals("SM-F971B/DS", ignoreCase = true)
-    ) {
+    // The Fold8 port has one bundle for three recorded profiles. Resolving to any
+    // bundled profile is not enough: an S26 prebuilt on the same kernel line must
+    // not enable SusFS on a Fold, so the resolved build has to be a Fold profile.
+    if (susfsFoldModel.matches(device.model)) {
         val foldProfile = Cve99491Catalog.forKernel(device.kernelRelease)
-        if (foldProfile == null || !foldProfile.build.startsWith("F971B")) {
+        if (foldProfile == null ||
+            !(foldProfile.build.startsWith("F971") || foldProfile.build.startsWith("F976"))
+        ) {
             return SusfsTarget.Unsupported(
-                "SusFS is enabled for SM-F971B on the bundled F971BXXS5AZL5 kernel only. " +
+                "SusFS is enabled for SM-F971B, SM-F971U, SM-F971U1 and SM-F976B on the bundled " +
+                    "F971BXXS5AZL5, F971USQS5AZL7 and F976BXXS5AZL5 kernels only. " +
                     "Reported kernel: ${device.kernelRelease}.")
         }
     }

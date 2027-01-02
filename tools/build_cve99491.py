@@ -45,6 +45,8 @@ PROFILES = (
     "S948USQS7BZL5.profile",
     "S948USQU7ZZLC.profile",
     "F971BXXS5AZL5.profile",
+    "F971USQS5AZL7.profile",
+    "F976BXXS5AZL5.profile",
 )
 FLAVORS = ("kernelsu", "kernelsu-next", "resukisu", "kowsu", "sukisu")
 
@@ -202,9 +204,25 @@ def write_provenance(data: bytes) -> None:
                           "app/assets/99491-profiles/F971BXXS5AZL5.profile",
                 "tested_by_upstream": False,
                 "upstream_siblings": "F971USQS5AZL7 (SM-F971U) and F976BXXS5AZL5 "
-                                     "(SM-F976B) carry the same p3cde1d4 offsets; this fork "
-                                     "enables SM-F971B only",
+                                     "(SM-F976B) ship the same p3cde1d4 image; all three "
+                                     "Fold8 builds are bundled and enabled",
                 "rmgu_validated": "SM-F971B, 3/3 successful runs on F971BXXS5AZL5, 2026-12-26",
+            },
+            "F971USQS5AZL7": {
+                "source": "1Root-S26 a640b53290440d954a99ce591cc417df1621d27e "
+                          "app/assets/99491-profiles/F971USQS5AZL7.profile",
+                "tested_by_upstream": False,
+                "bundled_copy": "byte-for-byte upstream; offsets and the link-time symbol "
+                                "table match F971BXXS5AZL5. Also serves SM-F971U1, which "
+                                "reports F971U1UES5AZL7 on this kernel image",
+            },
+            "F976BXXS5AZL5": {
+                "source": "1Root-S26 a640b53290440d954a99ce591cc417df1621d27e "
+                          "app/assets/99491-profiles/F976BXXS5AZL5.profile",
+                "tested_by_upstream": True,
+                "bundled_copy": "upstream offsets and symbol table with tested=0: no RMGU "
+                                "device evidence on SM-F976B, although upstream reports "
+                                "CVE-2026-99491 working there",
             },
         },
         "toolchain": {

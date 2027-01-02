@@ -92,6 +92,22 @@ internal object Cve99491Catalog {
             release = "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
             sha256 = "ccd017de8b11db58de649cd1dc2897a7d92cecf5f98d8b1ff33f04dca01304d2",
         ),
+        // The other two Fold8 builds ship the same 6.12.58 `p3cde1d4` image:
+        // upstream F971USQS5AZL7 (SM-F971U) and F976BXXS5AZL5 (SM-F976B) bring
+        // byte-identical offsets and link-time symbol tables. Neither has RMGU
+        // device evidence yet, so both keep `tested=0`. SM-F971U1 has no offsets
+        // file of its own: it reports F971U1UES5AZL7 on the
+        // `abogkiF971USQS5AZL7` kernel and resolves here by exact uname.
+        RuntimeProfile(
+            build = "F971USQS5AZL7",
+            release = "6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k",
+            sha256 = "445ca504fdfb72b520bddb54016bdf942f76954572cbf9ae29162ae003c99ec2",
+        ),
+        RuntimeProfile(
+            build = "F976BXXS5AZL5",
+            release = "6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k",
+            sha256 = "a8e3f871a03e4ea51680d8c4bc4c0ce723a7dfa6a18c0eb8a00a4ea74ddfb5d7",
+        ),
     )
 
     /**

@@ -100,10 +100,23 @@ class SusfsStatusTest {
         ).forEach { release ->
             assertTrue(release, susfsTargetFor(fold8().copy(kernelRelease = release)) is SusfsTarget.Unsupported)
         }
-        // Other Fold models share the kernel but are not enabled.
-        listOf("SM-F976B", "SM-F971U").forEach { model ->
-            assertTrue(model, susfsTargetFor(fold8().copy(model = model)) is SusfsTarget.Unsupported)
+        // Every bundled Fold8 model is covered on its own kernel image.
+        listOf(
+            "SM-F971U" to "6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k",
+            "SM-F971U1" to "6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k",
+            "SM-F976B" to "6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k",
+        ).forEach { (model, release) ->
+            assertEquals(model, SusfsTarget.Supported,
+                susfsTargetFor(fold8().copy(model = model, kernelRelease = release)))
+            // A Fold that reports another Fold8 build still gets the same bundle.
+            assertEquals(model, SusfsTarget.Supported, susfsTargetFor(fold8().copy(model = model)))
         }
+        // A Fold model with no bundled profile, or one resolving to an S26
+        // prebuilt, stays refused.
+        assertTrue(susfsTargetFor(fold8().copy(model = "SM-F971W")) is SusfsTarget.Unsupported)
+        assertTrue(susfsTargetFor(fold8().copy(model = "SM-F976B",
+            kernelRelease = "6.12.69-android16-6-p84ec37b-abogkiS948BXXS7BZL3-4k")) is
+            SusfsTarget.Unsupported)
         // 4 KB / ARM64 requirements apply the same way.
         assertTrue(susfsTargetFor(fold8().copy(pageSize = 16384)) is SusfsTarget.Unsupported)
         assertTrue(susfsTargetFor(fold8().copy(abi = "armeabi-v7a")) is SusfsTarget.Unsupported)

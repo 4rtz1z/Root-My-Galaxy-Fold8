@@ -30,6 +30,8 @@ EXPECTED_RELEASES = {
     "S948USQS7BZL5": "6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k",
     "S948USQU7ZZLC": "6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLC-4k",
     "F971BXXS5AZL5": "6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
+    "F971USQS5AZL7": "6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k",
+    "F976BXXS5AZL5": "6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k",
 }
 DEFAULT_LAYOUT = {
     "input_dev_req": 1592,
@@ -151,11 +153,31 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertIn("3/3", validation)
         self.assertFalse(self.provenance["additional_profiles"]["F971BXXS5AZL5"]["tested_by_upstream"])
 
-    def test_fold8_port_enables_one_model_and_binds_offsets_to_its_kernel_line(self):
+    def test_fold8_siblings_reuse_the_validated_offsets_unvalidated(self):
+        # 1Root-S26 ships F971USQS5AZL7 and F976BXXS5AZL5 with the very same
+        # offsets and a byte-identical link-time symbol table: the three builds
+        # differ only in the abogki<build> suffix of the kernel release. RMGU has
+        # no device evidence for the two siblings, so they stay tested=0.
+        canonical = profile(ASSETS / "profiles/F971BXXS5AZL5.profile")
+        for build in ("F971USQS5AZL7", "F976BXXS5AZL5"):
+            p = profile(ASSETS / "profiles" / f"{build}.profile")
+            self.assertEqual(EXPECTED_RELEASES[build], p["release"])
+            self.assertEqual(0, p["tested"], build)
+            for key, value in canonical.items():
+                if key in {"release", "tested", "beta", "android", "oneui"}:
+                    continue
+                self.assertEqual(value, p[key], f"{build}:{key}")
+            entry = self.provenance["additional_profiles"][build]
+            self.assertIsNone(entry.get("rmgu_validated"))
+            self.assertTrue(entry["source"].startswith("1Root-S26 a640b532"))
+        self.assertFalse(self.provenance["additional_profiles"]["F971USQS5AZL7"]["tested_by_upstream"])
+        self.assertTrue(self.provenance["additional_profiles"]["F976BXXS5AZL5"]["tested_by_upstream"])
+
+    def test_fold8_port_enables_every_bundled_fold_model_on_its_kernel_line(self):
         fold = (ROOT / "app/src/main/java/dev/busung/s25uroot/FoldPort.kt").read_text()
-        self.assertIn('"971B" to setOf("h8q")', fold)
-        self.assertNotIn('"976" to setOf', fold)
-        self.assertNotIn('"971U" to setOf', fold)
+        for tier in ("971B", "971U", "971U1", "976B"):
+            self.assertIn(f'"{tier}" to setOf("h8q")', fold)
+        self.assertIn("SM-F(971B|971U1?|976B)", fold)
         self.assertIn("Cve99491Catalog.forKernel(kernelRelease) != null", fold)
         catalog = (ROOT / "app/src/main/java/dev/busung/s25uroot/Cve99491Catalog.kt").read_text()
         # Sharing is version-scoped: an equal prebuilt id on another kernel line is
@@ -163,6 +185,18 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertIn("^6\\\\.12\\\\.(\\\\d+)-android16-\\\\d+-p([0-9a-f]{7,16})-abogki\\\\S+-4k$",
                       catalog)
         self.assertIn('"6.12.${it.groupValues[1]}/${it.groupValues[2]}"', catalog)
+        # F971BXXS5AZL5 stays the first 6.12.58 profile, so an unknown sibling
+        # uname on that kernel keeps resolving to the validated offsets.
+        fold_releases = [
+            line.split('"')[1]
+            for line in catalog.splitlines()
+            if line.strip().startswith("release = \"6.12.58-")
+        ]
+        self.assertEqual(
+            [EXPECTED_RELEASES["F971BXXS5AZL5"], EXPECTED_RELEASES["F971USQS5AZL7"],
+             EXPECTED_RELEASES["F976BXXS5AZL5"]],
+            fold_releases,
+        )
 
     def test_fake_input_builders_stay_inside_the_spray_and_model_the_stores(self):
         target = 0xFFFFFFC080123450

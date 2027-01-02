@@ -20,7 +20,7 @@ exact event filters, permissions and job conditions.
 | Workflow | Responsibility |
 |---|---|
 | [Early Root Test Build](workflows/early-root-test.yml) | Existing application-path validation for relevant repository pull requests and manual testing |
-| [Fold8 CI build](workflows/fold8-build.yml) | Fork-local Galaxy Z Fold8 (SM-F971B) build: payload qualification, unit tests and a non-debuggable APK artifact without signing secrets |
+| [Fold8 CI build](workflows/fold8-build.yml) | Fork-local Galaxy Z Fold8 (`SM-F971B`, `SM-F971U`, `SM-F971U1`, `SM-F976B`) build: payload qualification, unit tests and a non-debuggable APK artifact without signing secrets |
 | [SusFS native qualification](workflows/susfs-native.yml) | Native source and bundled-artifact qualification on relevant pull requests |
 | [SusFS repair qualification](workflows/susfs-repairs.yml) | Repair-source qualification on relevant pull requests |
 | [SusFS upstream patch checks](workflows/susfs-upstream-patches.yml) | Retained upstream patch checks on relevant pull requests |

@@ -3,21 +3,30 @@ package dev.busung.s25uroot
 /**
  * Galaxy Z Fold8 eligibility for the CVE-2026-99491 route only.
  *
- * This fork enables exactly one Fold identity: `SM-F971B` (`Build.DEVICE`
- * `h8q`), whose F971BXXS5AZL5 build ships the 6.12.58 `p3cde1d4` GKI image.
- * The upstream profiles for `SM-F971U` and `SM-F976B` carry the same offsets,
- * but neither model is enabled here: RMGU has no device evidence for them, and
- * DirtyFrag has never been exercised on this kernel line. Nothing is shared by
- * model name, so [DfCatalog] only generates the CVE payload for this port.
+ * This fork enables the Fold8 identities that ship the 6.12.58 `p3cde1d4` GKI
+ * image: `SM-F971B` / `SM-F971U` / `SM-F971U1` and `SM-F976B`, all on
+ * `Build.DEVICE` `h8q`. Upstream's `F971BXXS5AZL5`, `F971USQS5AZL7` and
+ * `F976BXXS5AZL5` profiles carry byte-identical offsets and link-time symbol
+ * tables, so one validated profile set serves every enabled build. Only
+ * `F971BXXS5AZL5` has RMGU device evidence (3/3 runs); the others are bundled
+ * as `tested=0`. DirtyFrag has never been exercised on this kernel line, so
+ * nothing is shared by model name and [DfCatalog] only generates the CVE
+ * payload for this port.
  *
  * The kernel release is the real gate: an eligible identity additionally has to
  * resolve to a bundled CVE profile, which keeps an unknown Fold prebuilt on the
  * refusal path instead of a failed run.
  */
 internal object FoldPort {
-    private val tierCodenames = mapOf("971B" to setOf("h8q"))
+    /** Enabled Fold8 models and the `Build.DEVICE` codename recorded for each. */
+    private val tierCodenames = mapOf(
+        "971B" to setOf("h8q"),
+        "971U" to setOf("h8q"),
+        "971U1" to setOf("h8q"),
+        "976B" to setOf("h8q"),
+    )
     // Includes the dual-SIM name Samsung reports for the same model.
-    private val tierPattern = Regex("SM-F(971B)(?:/DS)?", RegexOption.IGNORE_CASE)
+    private val tierPattern = Regex("SM-F(971B|971U1?|976B)(?:/DS)?", RegexOption.IGNORE_CASE)
     private val kernelPattern = Regex("6\\.12\\.\\d+-android16-\\d+(?:-\\S+)?")
 
     private fun expectedCodenames(model: String): Set<String>? =
@@ -51,15 +60,16 @@ internal object FoldPort {
             snapshot.kernelRelease, snapshot.sdk, snapshot.abi, snapshot.pageSize)
 
     fun identityRefusal(snapshot: DeviceSnapshot): String? = if (matches(snapshot)) null else
-        "CVE-2026-99491 requires a Samsung Galaxy Z Fold8 SM-F971B (Build.DEVICE h8q) " +
-            "running a bundled 6.12.58 / p3cde1d4 kernel such as F971BXXS5AZL5, ARM64 with " +
+        "CVE-2026-99491 requires a Samsung Galaxy Z Fold8 (SM-F971B, SM-F971U, SM-F971U1 " +
+            "or SM-F976B, Build.DEVICE h8q) running a bundled 6.12.58 / p3cde1d4 kernel " +
+            "such as F971BXXS5AZL5, F971USQS5AZL7 or F976BXXS5AZL5, ARM64 with " +
             "4 KB pages, Android API 36 or newer and a non-empty firmware ID. " +
-            "SM-F971U, SM-F976B and other Fold models are not enabled in this fork."
+            "SM-F971W and other Fold or Galaxy models are not enabled in this fork."
 }
 
 /**
  * Every identity this fork can root: the S26 family (DirtyFrag and the CVE
- * route) plus `SM-F971B` (CVE only).
+ * route) plus the Galaxy Z Fold8 family (CVE only).
  *
  * The narrower ports stay the authority for what each method may do; this only
  * answers "may this app try on this phone" for the shared gates (install

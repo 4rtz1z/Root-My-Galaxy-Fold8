@@ -12,8 +12,8 @@ internal data class DfStageOptions(val disableModules: Boolean, val wipeModules:
  * Closed DirtyFrag payloads, with profiles bound to eligible devices at runtime.
  *
  * The S26 family gets both the DirtyFrag route and the CVE-2026-99491 sibling.
- * `SM-F971B` gets the CVE sibling only: its bundled profile covers a 6.12.58
- * kernel on which DirtyFrag has no device evidence.
+ * The Galaxy Z Fold8 family gets the CVE sibling only: its bundled profiles
+ * cover a 6.12.58 kernel on which DirtyFrag has no device evidence.
  */
 internal object DfCatalog {
     const val SOURCE = "bundled-df"
@@ -139,10 +139,10 @@ internal object DfCatalog {
                 sourceLabel = "Fold7 experimental DirtyFrag",
             ))
         }
-        // The S26 family keeps DirtyFrag as an explicit alternative. SM-F971B is
-        // CVE-only: the DirtyFrag chain and its 6.12 module have no evidence on
-        // the 6.12.58 Fold kernel, so offering that route would be an untested
-        // kernel patch behind a normal-looking button.
+        // The S26 family keeps DirtyFrag as an explicit alternative. The Fold8
+        // family is CVE-only: the DirtyFrag chain and its 6.12 module have no
+        // evidence on the 6.12.58 Fold kernel, so offering that route would be an
+        // untested kernel patch behind a normal-looking button.
         val dirtyFragCapable = DfPort.supports(firmware)
         val expanded = if (bundled.any { it.firmware == firmware }) {
             bundled

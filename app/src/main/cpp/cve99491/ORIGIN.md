@@ -22,7 +22,7 @@ backend daemon or any recovery path.
   No file is imported directly from that separate reference checkout.
 
 The first four runtime profiles are copied byte-for-byte from 1Root-S26 v1.2.
-Only profiles for the S26 Ultra family supported by RMGU are bundled. A profile
+Only profiles for devices this fork supports are bundled. A profile
 is selected by the complete `uname -r` value, never by a model name or a
 three-part kernel version.
 
@@ -36,14 +36,19 @@ validation. FROOT's executable, OneSU module, symbol table and manager flow are
 not imported.
 
 For the Galaxy Z Fold8 port, `F971BXXS5AZL5.profile` is copied byte-for-byte
-from 1Root-S26 commit `54a22eb395aadbf1db9cc1f9b8f6954deda2f578`
-(`app/assets/99491-profiles/`). That commit is newer than the pinned sources, so
-it supplies this profile only; `exp.c`, `hold.c` and the endgame stay at
-`a569e377eaa0f7a361e12bfc75b4311d35ae624f`. Upstream marks the profile
-`tested=0`, and RMGU keeps it unvalidated until a device run records one. The
-sibling profiles `F971USQS5AZL7` (SM-F971U) and `F976BXXS5AZL5` (SM-F976B)
-carry the same `p3cde1d4` offsets but are not bundled: `FoldPort` enables
-`SM-F971B` only, and DirtyFrag is not offered on this kernel line.
+from 1Root-S26 commit `54a22eb395aadbf1db9cc1f9b8f6954deda2f578`, and
+`F971USQS5AZL7.profile` / `F976BXXS5AZL5.profile` from commit
+`a640b53290440d954a99ce591cc417df1621d27e` (`app/assets/99491-profiles/`). Those
+commits are newer than the pinned sources, so they supply these profiles only;
+`exp.c`, `hold.c` and the endgame stay at
+`a569e377eaa0f7a361e12bfc75b4311d35ae624f`. The three Fold8 builds ship one
+kernel image — their upstream `.ko-syms.txt` files match in all 251 link-time
+symbols — so they share offsets and differ only in the `release=` line of the
+profile. `F971USQS5AZL7.profile` is upstream byte-for-byte (`tested=0`);
+`F976BXXS5AZL5.profile` keeps upstream's offsets and symbol table but lowers the
+`tested=` line to `0`, because upstream's `tested=1` is not RMGU device evidence.
+`FoldPort` enables `SM-F971B`, `SM-F971U`, `SM-F971U1` and `SM-F976B` on
+`Build.DEVICE` `h8q`, and DirtyFrag is not offered on this kernel line.
 
 ## RMGU adaptations
 

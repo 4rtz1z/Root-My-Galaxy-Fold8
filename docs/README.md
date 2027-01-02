@@ -1,11 +1,15 @@
 # Documentation
 
 Start with the [project overview](../README.md) for the Galaxy Z Fold8
-(`SM-F971B`). The [device guide](FOLD8-SUPPORT.md) lists the exact identity
-checks and distinguishes automated checks from on-device results.
+(`SM-F971B`, `SM-F971U`, `SM-F971U1`, `SM-F976B`). The
+[device guide](FOLD8-SUPPORT.md) lists the exact identity checks and
+distinguishes automated checks from on-device results.
 
-This fork ships one runtime profile, `F971BXXS5AZL5`, validated on `SM-F971B`
-with three successful runs. Only `SM-F971B` is enabled.
+This fork ships three runtime profiles — `F971BXXS5AZL5`, `F971USQS5AZL7` and
+`F976BXXS5AZL5` — that share one kernel image. Offsets were validated on
+`SM-F971B` with three successful runs (`tested=1`); `F971USQS5AZL7` and
+`F976BXXS5AZL5` serve `SM-F971U`, `SM-F971U1` and `SM-F976B` and remain
+**untested** (`tested=0`).
 
 Compare [builds](../README.md#build) or browse the
 [published builds](https://github.com/4rtz1z/Root-My-Galaxy-Fold8/actions).

@@ -360,11 +360,21 @@ class DfFamilyTest {
             assertNull(backendRunRefusal(selected, fold, flavor, null, false))
             assertEquals(selected, DfCatalog.requireCurrent(catalog(), fold, selected))
         }
-        // Mismatched codenames and the other Fold models stay refused.
-        listOf(fold.copy(device = "m3q"), fold.copy(model = "SM-F976B")).forEach { snapshot ->
+        // A mismatched codename and a Fold model with no bundled profile stay refused.
+        listOf(fold.copy(device = "m3q"), fold.copy(model = "SM-F971W")).forEach { snapshot ->
             assertFalse(RootPort.matches(snapshot))
             assertNull(DfCatalog.forDevice(catalog(), snapshot).resolveFor(snapshot))
         }
+        // The other bundled Fold8 builds are the same port, not a DirtyFrag one.
+        val f976b = fold.copy(
+            model = "SM-F976B", incremental = "F976BXXS5AZL5",
+            kernelRelease = "6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k",
+        )
+        assertTrue(RootPort.matches(f976b))
+        assertFalse(DfPort.matches(f976b))
+        val sibling = requireNotNull(DfCatalog.forDevice(catalog(), f976b).resolveFor(f976b))
+        assertTrue(DfCatalog.isCve99491Payload(sibling))
+        assertEquals("F976BXXS5AZL5", Cve99491Catalog.profileFor(sibling)?.build)
     }
 
     private fun snapshot(firmware: FirmwareRequirement) = device.copy(

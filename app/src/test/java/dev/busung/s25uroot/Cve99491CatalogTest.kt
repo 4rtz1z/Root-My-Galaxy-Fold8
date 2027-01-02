@@ -326,6 +326,18 @@ class Cve99491CatalogTest {
         assertEquals("tested=1", fold.single { it.startsWith("tested=") })
         assertEquals("release=6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k",
             fold.single { it.startsWith("release=") })
+        // The sibling Fold8 builds have no RMGU device evidence yet, so they stay
+        // tested=0 even though upstream ships F976BXXS5AZL5 as tested=1.
+        listOf("F971USQS5AZL7", "F976BXXS5AZL5").forEach { build ->
+            val lines = root.resolve("$build.profile").readLines()
+            assertEquals(build, "tested=0", lines.single { it.startsWith("tested=") })
+            assertEquals(build, "release=6.12.58-android16-6-p3cde1d4-abogki$build-4k",
+                lines.single { it.startsWith("release=") })
+            // Only the release line and the tested flag separate the three
+            // files: every offset is identical to the validated profile.
+            assertEquals(build, fold.filterNot { it.startsWith("release=") || it.startsWith("tested=") },
+                lines.filterNot { it.startsWith("release=") || it.startsWith("tested=") })
+        }
     }
 
     @Test fun fold8RefusesADirtyFragPayloadEvenFromAnExternalSource() {
@@ -377,10 +389,60 @@ class Cve99491CatalogTest {
         assertEquals(SusfsTarget.Supported, susfsTargetFor(foldDevice))
     }
 
-    @Test fun otherFoldModelsStayRefused() {
-        listOf("SM-F971U", "SM-F971U1", "SM-F971W", "SM-F976B").forEach { model ->
-            val snapshot = foldDevice.copy(model = model)
-            assertFalse("Unexpected Fold route: $model", FoldPort.matches(snapshot))
+    @Test fun fold8VariantsUseTheirOwnBundledProfiles() {
+        val flavor = KernelSuFlavor.KernelSu
+        // Model, reported firmware incremental, running uname, resolved profile.
+        val cases = listOf(
+            listOf("SM-F971U", "F971USQS5AZL7",
+                "6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k", "F971USQS5AZL7"),
+            // SM-F971U1 reports its own incremental on the US kernel image and has
+            // no offsets file of its own, exactly like SM-S948U1 on the S26 side.
+            listOf("SM-F971U1", "F971U1UES5AZL7",
+                "6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k", "F971USQS5AZL7"),
+            listOf("SM-F976B", "F976BXXS5AZL5",
+                "6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k", "F976BXXS5AZL5"),
+        )
+        cases.forEach { case ->
+            val (model, incremental, release, build) = case
+            // The dual-SIM name Samsung reports is the same model.
+            listOf(model, "$model/DS").forEach { name ->
+                val snapshot = foldDevice.copy(model = name, incremental = incremental,
+                    kernelRelease = release)
+                assertTrue("Fold route missing: $name", FoldPort.matches(snapshot))
+                assertNull(RootPort.identityRefusal(snapshot))
+                val targets = DfCatalog.forDevice(catalog(), snapshot)
+                val cve = targets.single {
+                    it.matches(snapshot) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+                }
+                assertEquals(cve, targets.resolveFor(snapshot, flavor))
+                assertEquals(build, Cve99491Catalog.profileFor(cve)?.build)
+                assertEquals(snapshot.kernelRelease, cve.firmware?.kernelRelease)
+                assertTrue(cve.displayName.contains(incremental))
+                if (incremental != build) assertFalse(cve.displayName.contains(build))
+                assertFalse(cve.displayName.contains("dirtyfrag", ignoreCase = true))
+                assertTrue(cve.profileId.startsWith("cve-fold-"))
+                assertEquals(Cve99491Catalog.route, cve.routePolicy)
+                assertNull(backendRunRefusal(cve, snapshot, flavor, null, false))
+                assertEquals(cve, DfCatalog.requireCurrent(catalog(), snapshot, cve))
+                // Fold8 stays CVE-only: the DirtyFrag chain was never tried on 6.12.58.
+                assertTrue(targets.none { DfCatalog.isDirtyFragPayload(it) && it.matches(snapshot) })
+                assertFalse(showsBeforeUnlockSwitch(snapshot, targets, flavor))
+                // SusFS is enabled for every bundled Fold8 model on its kernel.
+                assertEquals(SusfsTarget.Supported, susfsTargetFor(snapshot))
+            }
+        }
+    }
+
+    @Test fun unsupportedFoldModelsAndIdentitiesStayRefused() {
+        // SM-F971W has no bundled profile, and a Fold model reporting another
+        // platform codename is refused instead of being given these offsets.
+        listOf(
+            foldDevice.copy(model = "SM-F971W"),
+            foldDevice.copy(model = "SM-F971U", device = "m3q"),
+            foldDevice.copy(model = "SM-F971U1", device = "m3q"),
+            foldDevice.copy(model = "SM-F976B", device = "q7q"),
+        ).forEach { snapshot ->
+            assertFalse("Unexpected Fold route: $snapshot", FoldPort.matches(snapshot))
             assertFalse(RootPort.matches(snapshot))
             assertNotNull(RootPort.identityRefusal(snapshot))
             assertNull(DfCatalog.forDevice(catalog(), snapshot).resolveFor(snapshot))

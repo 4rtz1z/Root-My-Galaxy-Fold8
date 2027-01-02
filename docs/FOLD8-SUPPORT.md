@@ -1,40 +1,71 @@
 # Galaxy Z Fold8 support
 
-**Root My Galaxy Fold8** enables one identity:
+**Root My Galaxy Fold8** enables every Fold8 build that ships the 6.12.58
+`p3cde1d4` GKI image:
+
+| Phone | Model | `Build.DEVICE` | Firmware | `uname -r` | Status |
+|---|---|---|---|---|---|
+| Galaxy Z Fold8 | `SM-F971B` (dual-SIM units report `SM-F971B/DS`) | `h8q` | `F971BXXS5AZL5` | `6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k` | **Validated** · `tested=1` |
+| Galaxy Z Fold8 (US) | `SM-F971U` | `h8q` | `F971USQS5AZL7` | `6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k` | **Untested** · `tested=0` |
+| Galaxy Z Fold8 (US unlocked) | `SM-F971U1` | `h8q` | `F971U1UES5AZL7` | `6.12.58-android16-6-p3cde1d4-abogkiF971USQS5AZL7-4k` (US kernel) | **Untested** · `tested=0` |
+| Galaxy Z Fold8 | `SM-F976B` | `h8q` | `F976BXXS5AZL5` | `6.12.58-android16-6-p3cde1d4-abogkiF976BXXS5AZL5-4k` | **Untested** · `tested=0` |
 
 | Field | Value |
 |---|---|
-| Phone | Samsung Galaxy Z Fold8 |
-| Model | `SM-F971B` (dual-SIM units report `SM-F971B/DS`) |
-| `Build.DEVICE` | `h8q` |
-| Firmware | `F971BXXS5AZL5` |
-| `uname -r` | `6.12.58-android16-6-p3cde1d4-abogkiF971BXXS5AZL5-4k` |
 | Android SDK | 37 (API 36 or newer is accepted) |
 | Page size | 4096 bytes |
 | Root method | CVE-2026-99491 through Shizuku shell UID 2000 |
 
-The bundled offset profile is `F971BXXS5AZL5.profile`, imported from 1Root-S26
-commit `54a22eb395aadbf1db9cc1f9b8f6954deda2f578`. Upstream marks it `tested=0`;
-this fork validated it on `SM-F971B` with three successful runs, so the profile
-records `tested=1` and
-[`provenance.json`](../app/src/main/assets/cve99491/provenance.json) carries the
-same validation record.
+The three offset profiles are imported from 1Root-S26: `F971BXXS5AZL5` from
+commit `54a22eb395aadbf1db9cc1f9b8f6954deda2f578`, `F971USQS5AZL7` and
+`F976BXXS5AZL5` from commit `a640b53290440d954a99ce591cc417df1621d27e`
+(`app/assets/99491-profiles/`). Upstream marks all three as shipped evidence for
+some device; this fork records its own:
+
+- `F971BXXS5AZL5` was validated on `SM-F971B` with three successful runs, so the
+  bundled file records `tested=1`.
+- `F971USQS5AZL7` and `F976BXXS5AZL5` are bundled as `tested=0`: RMGU has no
+  device evidence for them, and `F976BXXS5AZL5.profile` is upstream's file with
+  only its `tested=` line lowered.
+- [`provenance.json`](../app/src/main/assets/cve99491/provenance.json) carries
+  every source, hash and validation record.
+
+## Why one profile set covers four models
+
+`F971BXXS5AZL5`, `F971USQS5AZL7` and `F976BXXS5AZL5` are the same kernel image:
+the upstream `.ko-syms.txt` files are identical in all 251 link-time symbols and
+differ only in their `# kernel_release:` header, and the three profiles differ
+only in the `release=` line and the `tested=` flag. The builds therefore share
+one set of offsets, and each model is bound to its own `uname -r` before use.
+`SM-F971U1` has no offsets file of its own, exactly like `SM-S948U1` on the S26
+side: it reports `F971U1UES5AZL7` while running the `abogkiF971USQS5AZL7`
+kernel, so the exact uname selects that profile and the app rewrites only the
+`release=` line to the running uname.
+
+Because the offsets were validated on `SM-F971B` hardware, the other three
+models are enabled but `tested=0`. Please report the result with the firmware
+id and `uname -r` if you root one of them; the profile records are updated from
+device evidence, not from a model name.
 
 ## What is checked before a run
 
-1. Model and codename pair: `SM-F971B` **and** `h8q`.
+1. Model and codename pair: `SM-F971B`, `SM-F971U`, `SM-F971U1` or `SM-F976B`
+   **and** `h8q`. The codename is recorded from the validated `SM-F971B`; the
+   other three builds ship the same kernel image, so they are accepted on that
+   platform record. A Fold model reporting another codename is refused instead
+   of being given these offsets — report it and the record is extended.
 2. The kernel resolves to a bundled CVE profile: the full uname must be
-   `6.12.58-android16-6-…-p3cde1d4-…-4k`, or a later `SM-F971B` build on that
-   exact kernel line and prebuilt id. Staging then rewrites only the `release=`
-   line to the running uname; the offsets are copied unchanged.
+   `6.12.58-android16-6-…-p3cde1d4-…-4k`, or a later Fold8 build on that exact
+   kernel line and prebuilt id. Staging then rewrites only the `release=` line
+   to the running uname; the offsets are copied unchanged.
 3. Samsung, `aarch64`, `arm64-v8a`, 4096-byte pages, API 36 or newer, and a
    non-empty firmware incremental.
 4. Shizuku is running as shell UID 2000 through wireless debugging.
 
 Anything else is refused before the exploit starts:
 
-- `SM-F971U`, `SM-F971U1`, `SM-F971W`, `SM-F976B` and every other Fold or Galaxy
-  model, even on the same kernel image.
+- `SM-F971W` and every other Fold or Galaxy model, even on the same kernel
+  image, and any Fold model reporting a codename other than `h8q`.
 - A different GKI prebuilt, a different kernel line (for example 6.12.69), a
   16 KB kernel, or a missing firmware incremental.
 - A DirtyFrag payload, including one listed by an external source: this port is
@@ -55,12 +86,15 @@ before another try, and one backend per boot.
 
 ## SusFS
 
-SusFS is enabled for testing on `SM-F971B` with the bundled `F971BXXS5AZL5`
-(`p3cde1d4`) kernel. The shared guard module and loader are unchanged from the
-upstream bundle: the loader patches the kernel-required vermagic and resolves the
-module's kernel imports from `/proc/kallsyms`. On `F971BXXS5AZL5` every imported
-symbol exists, `kptr_restrict` is `0`, `dmesg_restrict` is `0`, and the module
-signature is not enforced.
+SusFS is enabled for testing on the Fold8 family: `SM-F971B`, `SM-F971U`,
+`SM-F971U1` and `SM-F976B` with a bundled `p3cde1d4` kernel
+(`F971BXXS5AZL5`, `F971USQS5AZL7` or `F976BXXS5AZL5`). The shared guard module
+and loader are unchanged from the upstream bundle: the loader patches the
+kernel-required vermagic and resolves the module's kernel imports from
+`/proc/kallsyms`. On `F971BXXS5AZL5` every imported symbol exists,
+`kptr_restrict` is `0`, `dmesg_restrict` is `0`, and the module signature is not
+enforced. The activation below was recorded on `SM-F971B`; the other three
+models run the same kernel image but are unvalidated (`tested=0`).
 
 First activation is confirmed (1.5.7-fold8 development build): the module
 loaded and reported `v2.4.0`, with the LSM/sysfs hooks armed and the supercall

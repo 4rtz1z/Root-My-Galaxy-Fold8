@@ -1,6 +1,7 @@
 name: Fold8 CI build
 
-# Fork-local build for the Galaxy Z Fold8 (SM-F971B) port.
+# Fork-local build for the Galaxy Z Fold8 (`SM-F971B`, `SM-F971U`, `SM-F971U1`,
+# `SM-F976B`) port.
 #
 # The upstream CI Build workflow publishes signed APKs and needs the release
 # keystore secrets. This workflow is the artifact-only fallback: it runs the same
